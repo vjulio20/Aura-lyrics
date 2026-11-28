@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Aura · Lyrics</title>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Fraunces:opsz,wght@9..144,500..800&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
 <style>
 :root{--a:#8b7bff;--blur:16px;--dim:.5;--ink:#f6f3ff;--mut:rgba(246,243,255,.55);--glass:rgba(255,255,255,.07);--line:rgba(255,255,255,.13);font-family:'Bricolage Grotesque',system-ui,sans-serif}
 *{box-sizing:border-box;margin:0}
@@ -36,7 +36,7 @@ h1{font-size:clamp(21px,2.3vw,28px);font-weight:700;letter-spacing:-.025em;line-
 .ctl .pp{width:68px;height:68px;border-radius:50%;background:var(--ink);color:#15101f;display:grid;place-items:center;opacity:1;box-shadow:0 14px 34px -10px var(--a)}
 .lyr{position:relative;height:100%;overflow-y:auto;scrollbar-width:none;padding:44vh 0;-webkit-mask-image:linear-gradient(transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(transparent,#000 16%,#000 84%,transparent)}
 .lyr::-webkit-scrollbar{display:none}
-.l{width:fit-content;max-width:100%;font-size:clamp(26px,3.9vw,54px);font-weight:700;letter-spacing:-.035em;line-height:1.1;padding:.28em 0;opacity:.26;filter:blur(2.5px);transform-origin:left center;transition:opacity .5s,filter .5s,transform .6s cubic-bezier(.2,.8,.2,1);cursor:pointer;text-wrap:balance}
+.l{width:fit-content;max-width:100%;margin-inline:var(--mi,0);text-align:var(--ta,left);font-family:var(--lf);font-size:calc(clamp(26px,3.9vw,54px)*var(--ls,1));font-weight:700;letter-spacing:var(--sp,-.035em);line-height:1.1;padding:.28em 0;opacity:.26;filter:blur(2.5px);transform-origin:var(--to,left center);transition:opacity .5s,filter .5s,transform .6s cubic-bezier(.2,.8,.2,1);cursor:pointer;text-wrap:balance}
 .l.n{opacity:.5;filter:blur(1px)}
 .l.on{opacity:1;filter:none;transform:scale(1.035)}
 .l:hover{opacity:.8}
@@ -82,6 +82,16 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--a)}
 .seg.on{background:var(--ink);color:#15101f}
 .sheet select{background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:12px;padding:10px;color:inherit}
 .sheet option{color:#111}.sheet small{font-size:13px}
+.gear{transition:opacity .6s}.gear.a{right:128px}.gear.a.on{background:var(--ink);color:#15101f}
+.np{position:fixed;left:clamp(20px,5vw,72px);right:clamp(20px,5vw,72px);bottom:max(20px,env(safe-area-inset-bottom));display:none;align-items:center;gap:14px;z-index:3;transition:opacity .6s;pointer-events:none}
+.np .c{width:52px;height:52px;border-radius:14px;background:#241f33 center/cover;flex:none}
+.np b{display:block;font-size:17px}.np span{color:var(--mut);font-size:14px}
+.np time{margin-left:auto;font-size:clamp(28px,4vw,52px);font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.amb .np{display:flex}.amb .card{display:none}
+.amb .app{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr)}
+.amb .l{font-size:calc(clamp(34px,5.2vw,86px)*var(--ls,1))}
+.amb .plain .l{font-size:clamp(22px,3vw,40px)}
+.amb.idle .gear,.amb.idle .np{opacity:0;pointer-events:none}.amb.idle{cursor:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -91,9 +101,10 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--a)}
 <button class="gear" id="gear" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
 
 <button class="gear s" id="shr" aria-label="Crear tarjeta"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg></button>
+<button class="gear a" id="amb" aria-label="Modo ambiental"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 <aside class="sheet" id="sheet">
   <h3>Tu escena</h3>
-  <label>Aplicar el fondo a
+  <label>Aplicar los cambios a
     <select id="scope"><option value="song">Esta canción</option><option value="ctx">Esta playlist o álbum</option><option value="all">Todas las canciones</option></select>
   </label>
   <label>Imagen de fondo
@@ -101,8 +112,12 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--a)}
     <span class="row"><button class="btn" id="pick">Elegir imagen</button><button class="btn" id="clear">Quitar</button></span><small id="scn"></small>
   </label>
   <label class="sw">Usar la portada del álbum<input type="checkbox" id="useCover"></label>
+  <label>Tipografía <select id="fnt"><option value="b">Moderna</option><option value="f">Editorial</option><option value="m">Mono</option></select></label>
+  <label>Tamaño del texto <input type="range" id="fsz" min="70" max="130" step="2"></label>
+  <label>Alineación <select id="aln"><option value="left">Izquierda</option><option value="center">Centro</option></select></label>
   <label>Desenfoque <input type="range" id="blur" min="0" max="44" step="1"></label>
   <label>Oscuridad <input type="range" id="dim" min="0" max="90" step="1"></label>
+  <label class="sw">Mostrar reloj en modo ambiental<input type="checkbox" id="clkOn"></label>
   <button class="btn" id="out" hidden>Desconectar Spotify</button>
 </aside>
 
@@ -122,6 +137,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--a)}
 <div class="modal" id="mod"><div class="mbox"><canvas id="cv"></canvas>
   <div class="row"><button class="btn seg on" data-f="s">Historia</button><button class="btn seg" data-f="q">Cuadrado</button></div>
   <div class="row"><button class="btn p" id="dl">Descargar</button><button class="btn" id="sh">Compartir</button><button class="btn" id="mc">Cerrar</button></div></div></div>
+<div class="np"><div class="c" id="npc"></div><div><b id="npt"></b><span id="npa"></span></div><time id="clk"></time></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -137,18 +153,30 @@ const fmt=s=>{s=Math.max(0,s|0);return (s/60|0)+':'+String(s%60).padStart(2,'0')
 const db=new Promise(r=>{try{const q=indexedDB.open('aura',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch{r(null)}});
 const idb=async(m,v,k='bg')=>{const d=await db;if(!d)return;return new Promise(r=>{try{const o=d.transaction('k',m=='get'?'readonly':'readwrite').objectStore('k');const q=m=='get'?o.get(k):m=='put'?o.put(v,k):o.delete(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r()}catch{r()}})};
 const cur=()=>M[S.sk]||P;
+const FF={b:'"Bricolage Grotesque"',f:'Fraunces',m:'"Space Mono"'};
+const target=()=>{const sc=$('#scope').value;return sc=='all'||!S.id?'all':sc=='ctx'&&S.ctx?'cx:'+S.ctx:'tr:'+S.id};
+function edit(o){
+  const k=target();
+  if(k!='all'&&!M[k])M[k]={...cur()};
+  Object.assign(M[k]||P,o);save();
+  if(k=='all'&&S.sk!='all')toast('Esta canción tiene su propia escena: elige «Esta canción» para editarla');
+  k==S.sk?applyBg():resolve();
+}
 function applyBg(){
   const u=P.cover&&S.cover?S.cover:S.scene||S.img,m=cur();
   $('#bg').style.backgroundImage=u?`url("${u}")`:'';
   R.style.setProperty('--blur',m.blur+'px');R.style.setProperty('--dim',m.dim/100);
   $('#blur').value=m.blur;$('#dim').value=m.dim;
+  $('#fnt').value=m.font||'b';$('#fsz').value=m.size||100;$('#aln').value=m.align||'left';
+  const ct=m.align=='center',mo=m.font=='m';
+  R.style.setProperty('--lf',FF[m.font||'b']+',system-ui,sans-serif');R.style.setProperty('--ls',(m.size||100)/100*(mo?.8:1));
+  R.style.setProperty('--ta',ct?'center':'left');R.style.setProperty('--mi',ct?'auto':'0');R.style.setProperty('--to',ct?'center':'left center');R.style.setProperty('--sp',mo?'-.01em':'-.035em');
   $('#scn').textContent=S.sk=='all'?'Fondo general':S.sk[0]=='t'?'Escena de esta canción':'Escena de esta playlist o álbum';
 }
 async function resolve(){
   if(S.scene){URL.revokeObjectURL(S.scene);S.scene=null}S.sk='all';
   for(const k of ['tr:'+S.id,...(S.ctx?['cx:'+S.ctx]:[])]){
-    const b=M[k]&&await idb('get',0,k);
-    if(b){S.scene=URL.createObjectURL(b);S.sk=k;break}
+    if(M[k]){const b=await idb('get',0,k);if(b)S.scene=URL.createObjectURL(b);S.sk=k;break}
   }
   applyBg();
 }
@@ -156,17 +184,20 @@ function setImg(b){if(S.img)URL.revokeObjectURL(S.img);S.img=b?URL.createObjectU
 $('#pick').onclick=()=>$('#file').click();
 $('#file').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
-  const sc=$('#scope').value,k=sc=='all'?'all':sc=='ctx'&&S.ctx?'cx:'+S.ctx:'tr:'+S.id;
+  const k=target();
   P.cover=false;$('#useCover').checked=false;
   if(k=='all'||!S.id){await idb('put',f);setImg(f);save()}
-  else{await idb('put',f,k);M[k]={blur:cur().blur,dim:cur().dim};save();await resolve();toast('Escena guardada')}
+  else{await idb('put',f,k);M[k]=M[k]||{...cur()};save();await resolve();toast('Escena guardada')}
 };
 $('#clear').onclick=async()=>{
   if(S.sk=='all'){await idb('del');setImg(null)}
   else{await idb('del',0,S.sk);delete M[S.sk];save();await resolve()}
 };
-$('#blur').oninput=e=>{cur().blur=+e.target.value;applyBg();save()};
-$('#dim').oninput=e=>{cur().dim=+e.target.value;applyBg();save()};
+$('#blur').oninput=e=>edit({blur:+e.target.value});
+$('#dim').oninput=e=>edit({dim:+e.target.value});
+$('#fnt').onchange=e=>edit({font:e.target.value});
+$('#fsz').oninput=e=>edit({size:+e.target.value});
+$('#aln').onchange=e=>edit({align:e.target.value});
 $('#useCover').onchange=e=>{P.cover=e.target.checked;applyBg();save()};
 $('#gear').onclick=()=>$('#sheet').classList.toggle('open');
 $('#blur').value=P.blur;$('#dim').value=P.dim;$('#useCover').checked=P.cover;
@@ -236,6 +267,7 @@ function accent(url){
 function setTrack(t,cover){
   if(S.id===t.id)return;S.id=t.id;S.tr=t;S.dur=t.duration_ms/1e3;
   $('#ti').textContent=t.name;$('#ar').textContent=t.artists.map(a=>a.name).join(', ');$('#tot').textContent=fmt(S.dur);
+  $('#npt').textContent=t.name;$('#npa').textContent=$('#ar').textContent;$('#npc').style.backgroundImage=cover?`url("${cover}")`:'';
   S.cover=cover||null;$('#cover').style.backgroundImage=cover?`url("${cover}")`:'linear-gradient(135deg,#6a5cff,#ff7ab8)';
   if(cover)accent(cover);resolve();
   S.lines=[];S.plain=false;drawLyrics('Buscando la letra…');
@@ -280,9 +312,9 @@ const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearT
 const loadImg=(u,cors)=>new Promise(r=>{if(!u)return r(null);const i=new Image();if(cors)i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u});
 const wrap=(x,t,w)=>{const o=[];let l='';for(const s of t.split(' ')){const n=l?l+' '+s:s;if(x.measureText(n).width>w&&l){o.push(l);l=s}else l=n}o.push(l);return o};
 async function card(){
-  const W=1080,H=fc=='s'?1920:1080,c=$('#cv'),x=c.getContext('2d'),m=cur(),[r,g,b]=S.rgb,pad=90,F='"Bricolage Grotesque",system-ui,sans-serif';
+  const W=1080,H=fc=='s'?1920:1080,c=$('#cv'),x=c.getContext('2d'),m=cur(),[r,g,b]=S.rgb,pad=90,ff=FF[m.font||'b'],F=ff+',system-ui,sans-serif',wt=m.font=='m'?700:800,ct=m.align=='center';
   c.width=W;c.height=H;
-  try{await document.fonts.load('800 80px "Bricolage Grotesque"')}catch{}
+  try{await document.fonts.load(wt+' 80px '+ff)}catch{}
   const bi=await loadImg(P.cover&&S.cover?S.cover:S.scene||S.img||S.cover,true);
   x.fillStyle='#0c0a14';x.fillRect(0,0,W,H);
   if(bi){const f=Math.max(1,m.blur/2.5),t=document.createElement('canvas');t.width=W/f;t.height=H/f;
@@ -294,10 +326,10 @@ async function card(){
   x.fillStyle=gr;x.fillRect(0,0,W,H);
   const tx=[...S.pk].sort((p,q)=>p-q).map(i=>S.lines[i].x),maxH=H*(fc=='s'?.5:.52);
   let fs=112,L;
-  for(;fs>40;fs-=4){x.font=`800 ${fs}px ${F}`;L=tx.map(t=>wrap(x,t,W-pad*2));if(L.flat().length*fs*1.12+(tx.length-1)*fs*.35<=maxH)break}
-  x.font=`800 ${fs}px ${F}`;x.fillStyle='#f6f3ff';x.textBaseline='top';
+  for(;fs>40;fs-=4){x.font=`${wt} ${fs}px ${F}`;L=tx.map(t=>wrap(x,t,W-pad*2));if(L.flat().length*fs*1.12+(tx.length-1)*fs*.35<=maxH)break}
+  x.font=`${wt} ${fs}px ${F}`;x.fillStyle='#f6f3ff';x.textBaseline='top';x.textAlign=ct?'center':'left';
   let y=(H-L.flat().length*fs*1.12)/2-60;
-  L.forEach(a=>{a.forEach(t=>{x.fillText(t,pad,y);y+=fs*1.12});y+=fs*.35});
+  L.forEach(a=>{a.forEach(t=>{x.fillText(t,ct?W/2:pad,y);y+=fs*1.12});y+=fs*.35});x.textAlign='left';
   const cy=H-pad-130,ci=await loadImg(S.cover,true),x0=pad+(ci?160:0);
   if(ci){x.save();x.beginPath();x.roundRect(pad,cy,130,130,26);x.clip();x.drawImage(ci,pad,cy,130,130);x.restore()}
   x.fillStyle='#f6f3ff';x.font=`700 40px ${F}`;x.fillText(S.tr.name.slice(0,32),x0,cy+20);
@@ -321,6 +353,24 @@ $('#dl').onclick=async()=>{const a=document.createElement('a');a.href=URL.create
 $('#sh').onclick=async()=>{const f=new File([await blob()],'aura.png',{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(()=>{});else toast('Este navegador no comparte archivos: usa Descargar')};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
+
+/* ---------- modo ambiental ---------- */
+let wl,it;
+const B=document.body,idle=()=>{B.classList.remove('idle');clearTimeout(it);if(B.classList.contains('amb'))it=setTimeout(()=>B.classList.add('idle'),3000)};
+const lock=async()=>{try{wl=await navigator.wakeLock.request('screen')}catch{}};
+async function amb(on){
+  B.classList.toggle('amb',on);$('#amb').classList.toggle('on',on);$('#sheet').classList.remove('open');
+  if(on){try{await document.documentElement.requestFullscreen()}catch{}lock();idle();toast('Toca la pantalla para ver los controles')}
+  else{try{wl&&wl.release()}catch{}wl=null;B.classList.remove('idle');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
+  S.idx=-2;
+}
+$('#amb').onclick=()=>amb(!B.classList.contains('amb'));
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&B.classList.contains('amb'))amb(false)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&B.classList.contains('amb'))lock()});
+['mousemove','touchstart','keydown','click'].forEach(e=>addEventListener(e,idle,{passive:true}));
+const clock=()=>{$('#clk').textContent=P.clock===false?'':new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})};
+$('#clkOn').checked=P.clock!==false;$('#clkOn').onchange=e=>{P.clock=e.target.checked;save();clock()};
+clock();setInterval(clock,15000);
 
 /* ---------- demo ---------- */
 function demoLyrics(){
