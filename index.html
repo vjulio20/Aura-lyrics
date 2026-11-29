@@ -93,7 +93,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--a)}
 .amb .plain .l{font-size:clamp(22px,3vw,40px)}
 .amb.idle .gear,.amb.idle .np{opacity:0;pointer-events:none}.amb.idle{cursor:none}
 .l .tr{font-size:.42em;font-weight:500;letter-spacing:0;line-height:1.25;opacity:.7;margin-top:.35em}
-.mas{position:fixed;right:clamp(16px,3.5vw,52px);bottom:clamp(16px,4vh,44px);width:clamp(84px,9vw,128px);z-index:2;cursor:pointer;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 16px 22px rgba(0,0,0,.45));transition:bottom .6s}
+.mas{position:fixed;right:clamp(16px,3.5vw,52px);bottom:clamp(16px,4vh,44px);width:calc(clamp(84px,9vw,128px)*var(--ms,1));z-index:2;cursor:grab;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 16px 22px rgba(0,0,0,.45));transition:bottom .6s}
 .mas svg,.mas img{display:block;width:100%;overflow:visible}
 .mas :is(.bd,.ar,.ey,.mo,img){transform-box:fill-box;transform-origin:50% 100%}
 .mas .al{transform-origin:100% 100%}.mas .arr{transform-origin:0 100%}.mas .ey,.mas .mo{transform-origin:50% 50%}
@@ -102,11 +102,15 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--a)}
 .pp,.mo{fill:#15101f}.sh{fill:rgba(0,0,0,.28)}
 .mas :is(.bd,img){animation:br 3.2s ease-in-out infinite alternate}
 .ey{animation:bl 4.6s infinite}
-.mas.dance :is(.bd,img){animation:bob .52s ease-in-out infinite alternate}
-.mas.dance .al{animation:wl .52s ease-in-out infinite alternate}
-.mas.dance .arr{animation:wl .52s ease-in-out infinite alternate-reverse}
+.mas.dance :is(.bd,img){animation:bob var(--bt,.52s) ease-in-out infinite alternate}
+.mas.dance .al{animation:wl var(--bt,.52s) ease-in-out infinite alternate}
+.mas.dance .arr{animation:wl var(--bt,.52s) ease-in-out infinite alternate-reverse}
 .mas.sing .mo{animation:mo .28s ease-in-out 2}
+.mas.sing img,.mas.sing.dance img{animation:pu .28s ease-in-out 2}
 .mas.g-wave .arr{animation:wv .3s ease-in-out 6 alternate}
+.mas.g-wave img,.mas.g-wave.dance img{animation:wg .35s ease-in-out 6 alternate}
+@keyframes pu{50%{transform:scale(1.14,.9)}}
+@keyframes wg{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
 .mas.g-spin :is(.bd,img){animation:sp 1.2s ease-in-out}
 .mas.g-jump :is(.bd,img){animation:jp .8s cubic-bezier(.3,.7,.4,1)}
 .mas.g-shrug :is(.bd,img){animation:sg .45s ease-in-out 4 alternate}
@@ -153,7 +157,10 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--a)}
   <label>Oscuridad <input type="range" id="dim" min="0" max="90" step="1"></label>
   <label>Traducir letras a <select id="tl"><option value="">Desactivada</option><option value="es">Español</option><option value="en">English</option><option value="pt">Português</option><option value="fr">Français</option><option value="it">Italiano</option><option value="de">Deutsch</option></select></label>
   <label class="sw">Mostrar mascota<input type="checkbox" id="masOn"></label>
-  <label>Mascota <input type="file" id="mfile" accept="image/*" hidden><span class="row"><button class="btn" id="mpick">Usar mi imagen</button><button class="btn" id="mclr">Restaurar</button></span></label>
+  <label class="sw">Quitar fondo de mi imagen<input type="checkbox" id="cutOn"></label>
+  <label>Tamaño de la mascota <input type="range" id="msz" min="60" max="200" step="5"></label>
+  <label>Energía <select id="men"><option value="c">Tranquila</option><option value="n">Normal</option><option value="i">Intensa</option></select></label>
+  <label>Mascota <input type="file" id="mfile" accept="image/*" hidden><span class="row"><button class="btn" id="mpick">Usar mi imagen</button><button class="btn" id="mclr">Restaurar</button><button class="btn" id="mpos">Reubicar</button></span></label>
   <label class="sw">Mostrar reloj en modo ambiental<input type="checkbox" id="clkOn"></label>
   <button class="btn" id="out" hidden>Desconectar Spotify</button>
 </aside>
@@ -457,28 +464,76 @@ function gesture(g){
   GS.forEach(c=>mas.classList.remove(c));void mas.offsetWidth;g=g||GS[Math.random()*GS.length|0];
   mas.classList.add(g);clearTimeout(mas._g);mas._g=setTimeout(()=>mas.classList.remove(g),1900);
 }
-function sing(){mas.classList.remove('sing');void mas.offsetWidth;mas.classList.add('sing')}
+function sing(){if(mas.querySelector('img')&&/\bg-/.test(mas.className))return;mas.classList.remove('sing');void mas.offsetWidth;mas.classList.add('sing')}
 function mood(){mas.classList.toggle('dance',S.play);mas.hidden=P.mas===false}
 setInterval(()=>{if(S.play&&(!S.lines.length||S.plain)&&!mas.hidden)gesture()},4500);
 mas.onclick=()=>{
-  gesture();sing();
+  if(mas._drag)return;gesture();sing();
   for(let i=0;i<4;i++){const h=document.createElement('span');h.className='hrt';h.textContent='♥';h.style.setProperty('--x',(Math.random()*80-40)+'px');h.style.animationDelay=i*.12+'s';mas.appendChild(h);setTimeout(()=>h.remove(),1900)}
 };
 addEventListener('mousemove',e=>{
   const r=mas.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),d=Math.hypot(dx,dy)||1,k=Math.min(4,d/60);
   mas.querySelectorAll('.pp').forEach(q=>q.style.transform=`translate(${dx/d*k}px,${dy/d*k}px)`);
 },{passive:true});
-function mimg(b){
+/* quita fondos blancos o de cuadros (falso transparente) conectados al borde */
+function cutout(b){return new Promise(res=>{
+  const i=new Image(),u=URL.createObjectURL(b);
+  i.onerror=()=>res(b);
+  i.onload=()=>{URL.revokeObjectURL(u);
+    const k=Math.min(1,512/Math.max(i.width,i.height)),w=Math.round(i.width*k),h=Math.round(i.height*k),c=document.createElement('canvas');
+    c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(i,0,0,w,h);
+    let d;try{d=x.getImageData(0,0,w,h)}catch{return res(b)}
+    const a=d.data,seen=new Uint8Array(w*h),st=[];
+    const bg=p=>{const o=p*4,mx=Math.max(a[o],a[o+1],a[o+2]),mn=Math.min(a[o],a[o+1],a[o+2]);return a[o+3]<10||(mx-mn<22&&mn>165)};
+    const push=p=>{if(!seen[p]&&bg(p)){seen[p]=1;st.push(p)}};
+    for(let X=0;X<w;X++){push(X);push((h-1)*w+X)}
+    for(let Y=0;Y<h;Y++){push(Y*w);push(Y*w+w-1)}
+    while(st.length){const p=st.pop(),X=p%w;if(X>0)push(p-1);if(X<w-1)push(p+1);if(p>=w)push(p-w);if(p<w*(h-1))push(p+w)}
+    let n=0;for(let p=0;p<w*h;p++)if(seen[p])n++;
+    if(n<w*h*.03||n>w*h*.95)return res(b);
+    const f=[];
+    for(let p=0;p<w*h;p++){if(seen[p])continue;const X=p%w,o=p*4,mx=Math.max(a[o],a[o+1],a[o+2]),mn=Math.min(a[o],a[o+1],a[o+2]);
+      if(mn>130&&mx-mn<40&&((X>0&&seen[p-1])||(X<w-1&&seen[p+1])||(p>=w&&seen[p-w])||(p<w*(h-1)&&seen[p+w])))f.push(p)}
+    for(let p=0;p<w*h;p++)if(seen[p])a[p*4+3]=0;
+    f.forEach(p=>a[p*4+3]=0);
+    x.putImageData(d,0,0);c.toBlob(o=>res(o||b),'image/png');
+  };
+  i.src=u})}
+async function mimg(b){
+  S.mb=b;
   const old=mas.querySelector('img'),sv=mas.querySelector('svg');
   if(old){URL.revokeObjectURL(old.src);old.remove()}
-  if(b){sv.style.display='none';const i=new Image();i.src=URL.createObjectURL(b);i.alt='';mas.prepend(i)}else sv.style.display='';
+  if(!b){sv.style.display='';return}
+  const o=P.cut!==false&&b.type!='image/gif'?await cutout(b):b;
+  if(S.mb!==b)return;
+  sv.style.display='none';const i=new Image();i.src=URL.createObjectURL(o);i.alt='';i.draggable=false;mas.prepend(i);
 }
+/* tamaño, energía y posición */
+const EN={c:1.7,n:1,i:.6};
+function mset(){
+  mas.style.setProperty('--bt',.52*EN[P.men||'n']+'s');mas.style.setProperty('--ms',(P.msz||100)/100);
+  if(P.mx!=null){const r=mas.getBoundingClientRect();
+    mas.style.left=Math.max(0,Math.min(innerWidth-r.width,P.mx*innerWidth))+'px';mas.style.top=Math.max(0,Math.min(innerHeight-r.height,P.my*innerHeight))+'px';
+    mas.style.right=mas.style.bottom='auto'}
+  else mas.style.left=mas.style.top=mas.style.right=mas.style.bottom='';
+}
+let dg=null;
+mas.addEventListener('pointerdown',e=>{const r=mas.getBoundingClientRect();dg={x:e.clientX-r.left,y:e.clientY-r.top,sx:e.clientX,sy:e.clientY,m:false};mas.setPointerCapture(e.pointerId)});
+mas.addEventListener('pointermove',e=>{if(!dg)return;if(!dg.m&&Math.hypot(e.clientX-dg.sx,e.clientY-dg.sy)<6)return;dg.m=true;P.mx=(e.clientX-dg.x)/innerWidth;P.my=(e.clientY-dg.y)/innerHeight;mset()});
+mas.addEventListener('pointerup',()=>{if(dg&&dg.m){save();mas._drag=1;setTimeout(()=>mas._drag=0,60)}dg=null});
+addEventListener('resize',mset);
+$('#cutOn').checked=P.cut!==false;$('#cutOn').onchange=e=>{P.cut=e.target.checked;save();mimg(S.mb||null)};
+$('#msz').value=P.msz||100;$('#msz').oninput=e=>{P.msz=+e.target.value;save();mset()};
+$('#men').value=P.men||'n';$('#men').onchange=e=>{P.men=e.target.value;save();mset()};
+$('#mpos').onclick=()=>{delete P.mx;delete P.my;save();mset()};
 $('#mpick').onclick=()=>$('#mfile').click();
 $('#mfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;await idb('put',f,'mascot');mimg(f)};
 $('#mclr').onclick=async()=>{await idb('del',0,'mascot');mimg(null)};
 idb('get',0,'mascot').then(b=>b&&mimg(b));
 $('#masOn').checked=P.mas!==false;$('#masOn').onchange=e=>{P.mas=e.target.checked;save();mood()};
 mood();
+
+mset();
 
 /* ---------- demo ---------- */
 function demoLyrics(){
