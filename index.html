@@ -129,6 +129,10 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--a)}
 @keyframes up{from{transform:rotate(0)}to{transform:rotate(-24deg)}}
 @keyframes fl{from{opacity:1;transform:translate(var(--x),0)}to{opacity:0;transform:translate(var(--x),-120px) scale(1.4)}}
 #bgv{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(var(--blur)) saturate(1.25);transform:scale(1.12);pointer-events:none;display:none}
+.bub{position:absolute;bottom:100%;right:0;width:max-content;max-width:210px;margin-bottom:6px;background:var(--ink);color:#15101f;padding:9px 13px;border-radius:16px 16px 4px 16px;font-size:13px;font-weight:600;line-height:1.3;opacity:0;transform:translateY(6px) scale(.92);transition:.3s;pointer-events:none}
+.bub.rt{right:auto;left:0;border-radius:16px 16px 16px 4px}
+.bub.on{opacity:1;transform:none}
+.hero details{color:var(--mut);font-size:14px}.hero summary{cursor:pointer;margin-bottom:10px}.hero .hint{font-size:13px}
 @media(prefers-reduced-motion:reduce){.mas,.mas *{animation:none!important}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -157,11 +161,14 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--a)}
   <label>Oscuridad <input type="range" id="dim" min="0" max="90" step="1"></label>
   <label>Traducir letras a <select id="tl"><option value="">Desactivada</option><option value="es">Español</option><option value="en">English</option><option value="pt">Português</option><option value="fr">Français</option><option value="it">Italiano</option><option value="de">Deutsch</option></select></label>
   <label class="sw">Mostrar mascota<input type="checkbox" id="masOn"></label>
+  <label>Personaje <select id="chs"><option value="blob">Blob</option><option value="cat">Gato</option><option value="robot">Robot</option><option value="ghost">Fantasma</option></select></label>
+  <label class="sw">Globos de diálogo<input type="checkbox" id="sayOn"></label>
   <label class="sw">Quitar fondo de mi imagen<input type="checkbox" id="cutOn"></label>
   <label>Tamaño de la mascota <input type="range" id="msz" min="60" max="200" step="5"></label>
   <label>Energía <select id="men"><option value="c">Tranquila</option><option value="n">Normal</option><option value="i">Intensa</option></select></label>
   <label>Mascota <input type="file" id="mfile" accept="image/*" hidden><span class="row"><button class="btn" id="mpick">Usar mi imagen</button><button class="btn" id="mclr">Restaurar</button><button class="btn" id="mpos">Reubicar</button></span></label>
   <label class="sw">Mostrar reloj en modo ambiental<input type="checkbox" id="clkOn"></label>
+  <button class="btn" id="lnk" hidden>Copiar enlace para compartir</button>
   <button class="btn" id="out" hidden>Desconectar Spotify</button>
 </aside>
 
@@ -181,13 +188,14 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--a)}
 <div class="modal" id="mod"><div class="mbox"><canvas id="cv"></canvas>
   <div class="row"><button class="btn seg on" data-f="s">Historia</button><button class="btn seg" data-f="q">Cuadrado</button></div>
   <div class="row"><button class="btn p" id="dl">Descargar</button><button class="btn" id="sh">Compartir</button><button class="btn" id="mc">Cerrar</button></div></div></div>
-<div class="mas" id="mas" title="¡Tócame!"><svg viewBox="0 0 120 134" aria-hidden="true"><ellipse class="sh" cx="60" cy="129" rx="36" ry="4"/><g class="bd"><ellipse class="ft" cx="42" cy="122" rx="13" ry="7"/><ellipse class="ft" cx="78" cy="122" rx="13" ry="7"/><path class="ar al" d="M20 80Q4 72 6 50"/><path class="ar arr" d="M100 80Q116 72 114 50"/><rect class="bo" x="14" y="20" width="92" height="100" rx="46"/><g class="ey"><circle cx="46" cy="62" r="11" fill="#fff"/><circle cx="74" cy="62" r="11" fill="#fff"/><circle class="pp" cx="46" cy="64" r="5"/><circle class="pp" cx="74" cy="64" r="5"/></g><ellipse class="mo" cx="60" cy="92" rx="9" ry="4"/></g></svg></div>
+<div class="mas" id="mas" title="¡Tócame!"><svg viewBox="0 0 120 134" aria-hidden="true"><ellipse class="sh" cx="60" cy="129" rx="36" ry="4"/><g class="bd"><ellipse class="ft" cx="42" cy="122" rx="13" ry="7"/><ellipse class="ft" cx="78" cy="122" rx="13" ry="7"/><path class="ar al" d="M20 80Q4 72 6 50"/><path class="ar arr" d="M100 80Q116 72 114 50"/><rect class="bo" x="14" y="20" width="92" height="100" rx="46"/><g class="ey"><circle cx="46" cy="62" r="11" fill="#fff"/><circle cx="74" cy="62" r="11" fill="#fff"/><circle class="pp" cx="46" cy="64" r="5"/><circle class="pp" cx="74" cy="64" r="5"/></g><ellipse class="mo" cx="60" cy="92" rx="9" ry="4"/></g></svg><div class="bub" id="bub"></div></div>
 <div class="np"><div class="c" id="npc"></div><div><b id="npt"></b><span id="npa"></span></div><time id="clk"></time></div>
 <div class="toast" id="toast"></div>
 
 <script>
 const $=s=>document.querySelector(s), R=document.documentElement;
 const RU=location.origin+location.pathname;
+{const q=new URLSearchParams(location.search);if(q.get('cid')){localStorage.cid=q.get('cid');history.replaceState({},'',RU)}}
 const S={cid:localStorage.cid||'',id:null,tr:null,lines:[],pos:0,t0:0,play:false,dur:1,idx:-1,demo:false,img:null,plain:false,scene:null,sk:'all',ctx:null,sel:false,pk:new Set(),rgb:[139,123,255]};
 const P=JSON.parse(localStorage.aura||'{"blur":16,"dim":50,"cover":false}');
 const M=JSON.parse(localStorage.auraSc||'{}');
@@ -203,7 +211,7 @@ const FF={b:'"Bricolage Grotesque"',f:'Fraunces',m:'"Space Mono"'};
 const target=()=>{const sc=$('#scope').value;return sc=='all'||!S.id?'all':sc=='ctx'&&S.ctx?'cx:'+S.ctx:'tr:'+S.id};
 function edit(o){
   const k=target();
-  if(k!='all'&&!M[k])M[k]={...cur()};
+  if(k!='all')ens(k);
   Object.assign(M[k]||P,o);save();
   if(k=='all'&&S.sk!='all')toast('Esta canción tiene su propia escena: elige «Esta canción» para editarla');
   k==S.sk?applyBg():resolve();
@@ -226,7 +234,7 @@ async function resolve(){
   for(const k of ['tr:'+S.id,...(S.ctx?['cx:'+S.ctx]:[])]){
     if(M[k]){const b=await idb('get',0,k);if(b){S.scene=URL.createObjectURL(b);S.sv=b.type.startsWith('video')}S.sk=k;break}
   }
-  applyBg();
+  applyBg();applyMascot();
 }
 function setImg(b){if(S.img)URL.revokeObjectURL(S.img);S.img=b?URL.createObjectURL(b):null;S.iv=!!b&&b.type.startsWith('video');applyBg()}
 $('#pick').onclick=()=>$('#file').click();
@@ -235,7 +243,7 @@ $('#file').onchange=async e=>{
   const k=target();
   P.cover=false;$('#useCover').checked=false;
   if(k=='all'||!S.id){await idb('put',f);setImg(f);save()}
-  else{await idb('put',f,k);M[k]=M[k]||{...cur()};save();await resolve();toast('Escena guardada')}
+  else{await idb('put',f,k);ens(k);save();await resolve();toast('Escena guardada')}
 };
 $('#clear').onclick=async()=>{
   if(S.sk=='all'){await idb('del');setImg(null)}
@@ -293,7 +301,7 @@ async function getLyrics(t){
   if(j&&j.syncedLyrics)S.lines=parse(j.syncedLyrics);
   else if(j&&j.plainLyrics){S.plain=true;S.lines=j.plainLyrics.split('\n').map(x=>({t:null,x:x||'·'}))}
   else S.lines=[];
-  drawLyrics(S.lines.length?null:'No encontramos la letra de esta canción.');translate();
+  drawLyrics(S.lines.length?null:'No encontramos la letra de esta canción.');translate();if(!S.lines.length)say(pick(PH.nolyr),5200);
 }
 function drawLyrics(msg){
   S.pk.clear();const el=$('#lyr');S.idx=-1;el.classList.toggle('plain',S.plain);el.scrollTop=0;
@@ -321,7 +329,7 @@ function setTrack(t,cover){
   S.lines=[];S.plain=false;drawLyrics('Buscando la letra…');
   S.demo?demoLyrics():getLyrics(t);
 }
-function setPlay(p){S.play=p;mood();vplay();$('#ico').innerHTML=p?'<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>':'<path d="M8 5v14l11-7z"/>'}
+function setPlay(p){const was=S.play;S.play=p;mood();vplay();if(was&&!p&&S.id){clearTimeout(S._sl);S._sl=setTimeout(()=>{if(!S.play)say(pick(PH.sleep),5000)},6000)}$('#ico').innerHTML=p?'<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>':'<path d="M8 5v14l11-7z"/>'}
 async function poll(){
   if(S.demo||document.hidden)return;
   const j=await api('/me/player/currently-playing');
@@ -468,7 +476,7 @@ function sing(){if(mas.querySelector('img')&&/\bg-/.test(mas.className))return;m
 function mood(){mas.classList.toggle('dance',S.play);mas.hidden=P.mas===false}
 setInterval(()=>{if(S.play&&(!S.lines.length||S.plain)&&!mas.hidden)gesture()},4500);
 mas.onclick=()=>{
-  if(mas._drag)return;gesture();sing();
+  if(mas._drag)return;gesture();sing();say(pick(PH.click),2400);
   for(let i=0;i<4;i++){const h=document.createElement('span');h.className='hrt';h.textContent='♥';h.style.setProperty('--x',(Math.random()*80-40)+'px');h.style.animationDelay=i*.12+'s';mas.appendChild(h);setTimeout(()=>h.remove(),1900)}
 };
 addEventListener('mousemove',e=>{
@@ -508,6 +516,54 @@ async function mimg(b){
   if(S.mb!==b)return;
   sv.style.display='none';const i=new Image();i.src=URL.createObjectURL(o);i.alt='';i.draggable=false;mas.prepend(i);
 }
+/* personajes, escena y globos */
+const FC='<ellipse class="mo" cx="60" cy="92" rx="9" ry="4"/>',
+EY='<g class="ey"><circle cx="46" cy="62" r="11" fill="#fff"/><circle cx="74" cy="62" r="11" fill="#fff"/><circle class="pp" cx="46" cy="64" r="5"/><circle class="pp" cx="74" cy="64" r="5"/></g>',
+AR='<path class="ar al" d="M20 80Q4 72 6 50"/><path class="ar arr" d="M100 80Q116 72 114 50"/>',
+FT='<ellipse class="ft" cx="42" cy="122" rx="13" ry="7"/><ellipse class="ft" cx="78" cy="122" rx="13" ry="7"/>',
+RB='<rect class="bo" x="14" y="20" width="92" height="100" rx="46"/>';
+const CH={
+  blob:FT+AR+RB+EY+FC,
+  cat:FT+AR+'<path class="bo" d="M22 40 26 6l26 20zM98 40 94 6 68 26z"/>'+RB+EY+'<path d="M55 78h10l-5 6z" fill="#ff8fb3"/><path d="M20 84H4M20 92 6 98M100 84h16M100 92l14 6" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/>'+FC,
+  robot:FT+AR+'<path d="M60 20V6" stroke-width="4" fill="none" style="stroke:var(--a)"/><circle cx="60" cy="5" r="5" fill="#ffd45e"/><rect class="bo" x="14" y="20" width="92" height="100" rx="24"/>'+EY+'<rect class="mo" x="46" y="88" width="28" height="8" rx="3"/><circle cx="60" cy="110" r="4" fill="#ffd45e"/>',
+  ghost:AR+'<path class="bo" d="M14 120V64a46 46 0 0 1 92 0v56l-18-9-18 9-18-9-18 9-20-9z"/>'+EY+FC
+};
+const setChar=id=>{mas.querySelector('.bd').innerHTML=CH[id]||CH.blob};
+const ens=k=>M[k]=M[k]||{...cur(),ms:0,ch:null};
+async function applyMascot(){
+  const sc=S.sk!='all'?M[S.sk]:null;let b=null,ch=null;
+  if(sc&&sc.ms)b=await idb('get',0,'ms:'+S.sk);
+  if(!b&&sc&&sc.ch)ch=sc.ch;
+  if(!b&&!ch)b=await idb('get',0,'mascot');
+  if(!b&&!ch)ch=P.ch||'blob';
+  setChar(ch||P.ch||'blob');$('#chs').value=ch||P.ch||'blob';
+  mimg(b);
+}
+$('#chs').onchange=async e=>{
+  const k=target(),v=e.target.value;
+  if(k=='all'){P.ch=v;await idb('del',0,'mascot')}else{ens(k);M[k].ch=v;M[k].ms=0}
+  save();await resolve();
+};
+const bub=$('#bub'),PH={
+  nolyr:['No encuentro la letra… ¡pero bailo contigo!','Sin letra, solo ritmo ♪','Esta no tiene letra, ¡yo pongo los pasos!'],
+  idle:['♪ ♫','¡Qué temazo!','Súbele un poco','Me encanta esta'],
+  click:['¡Hola!','¿Bailamos?','¡Cosquillas!','♥','¡Otra vez!'],
+  sleep:['Zzz… dale play']
+},pick=a=>a[Math.random()*a.length|0];
+let bt;
+function say(t,ms=3400){
+  if(!t||mas.hidden||P.say===false)return;
+  const r=mas.getBoundingClientRect();bub.classList.toggle('rt',r.left+r.width/2<innerWidth/2);
+  bub.textContent=t;bub.classList.add('on');clearTimeout(bt);bt=setTimeout(()=>bub.classList.remove('on'),ms);
+}
+setInterval(()=>{if(S.play&&Math.random()<.3)say(pick(PH.idle))},14000);
+$('#sayOn').checked=P.say!==false;$('#sayOn').onchange=e=>{P.say=e.target.checked;save()};
+$('#lnk').onclick=()=>{
+  const u=RU+'?cid='+encodeURIComponent(S.cid);
+  if(navigator.share){navigator.share({title:'Aura',text:'Mira Aura: letras sincronizadas sobre tu propio fondo',url:u}).catch(()=>{});return}
+  navigator.clipboard.writeText(u).then(()=>toast('Enlace copiado'),()=>prompt('Copia este enlace',u));
+};
+
 /* tamaño, energía y posición */
 const EN={c:1.7,n:1,i:.6};
 function mset(){
@@ -527,13 +583,22 @@ $('#msz').value=P.msz||100;$('#msz').oninput=e=>{P.msz=+e.target.value;save();ms
 $('#men').value=P.men||'n';$('#men').onchange=e=>{P.men=e.target.value;save();mset()};
 $('#mpos').onclick=()=>{delete P.mx;delete P.my;save();mset()};
 $('#mpick').onclick=()=>$('#mfile').click();
-$('#mfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;await idb('put',f,'mascot');mimg(f)};
-$('#mclr').onclick=async()=>{await idb('del',0,'mascot');mimg(null)};
-idb('get',0,'mascot').then(b=>b&&mimg(b));
+$('#mfile').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const k=target();
+  if(k=='all'){await idb('put',f,'mascot')}else{await idb('put',f,'ms:'+k);ens(k);M[k].ms=1;save()}
+  await resolve();toast('Mascota guardada');
+};
+$('#mclr').onclick=async()=>{
+  const k=target();
+  if(k=='all'){await idb('del',0,'mascot');P.ch='blob'}else if(M[k]){await idb('del',0,'ms:'+k);M[k].ms=0;M[k].ch=null}
+  save();await resolve();
+};
+
 $('#masOn').checked=P.mas!==false;$('#masOn').onchange=e=>{P.mas=e.target.checked;save();mood()};
 mood();
 
-mset();
+mset();applyMascot();
 
 /* ---------- demo ---------- */
 function demoLyrics(){
@@ -550,12 +615,13 @@ function demo(){
 /* ---------- pantalla de inicio ---------- */
 function hero(){
   $('#lyr').innerHTML=`<div class="hero"><h2>Tu música,<br>tu escena.</h2>
-  <p>Conecta Spotify para ver la letra sincronizada sobre la imagen que elijas. Crea una app en el Spotify Developer Dashboard y registra esta dirección como Redirect URI:</p>
-  <p><code>${RU}</code></p>
-  <div class="row"><input class="in" id="cid" placeholder="Client ID de Spotify" value="${S.cid}" autocomplete="off"></div>
-  <div class="row"><button class="btn p" id="go">Conectar con Spotify</button><button class="btn" id="dm">Ver demo</button></div></div>`;
+  <p>Conecta tu cuenta de Spotify para ver la letra sincronizada sobre el fondo que elijas.</p>
+  <div class="row"><button class="btn p" id="go">Conectar con Spotify</button><button class="btn" id="dm">Ver demo</button></div>
+  <p class="hint">Si Spotify te muestra un error de acceso, pide a quien te compartió Aura que agregue tu correo en su panel de desarrolladores.</p>
+  <details${S.cid?'':' open'}><summary>Configuración avanzada</summary><p>Usa tu propio Client ID de Spotify y registra esta dirección como Redirect URI: <code>${RU}</code></p>
+  <div class="row"><input class="in" id="cid" placeholder="Client ID de Spotify" value="${S.cid}" autocomplete="off"></div></details></div>`;
   $('#dm').onclick=demo;
-  $('#go').onclick=()=>{S.cid=$('#cid').value.trim();if(!S.cid)return $('#cid').focus();localStorage.cid=S.cid;login()};
+  $('#go').onclick=()=>{const v=$('#cid').value.trim();if(v)S.cid=v;if(!S.cid){$('.hero details').open=true;return $('#cid').focus()}localStorage.cid=S.cid;login()};
 }
 
 /* ---------- inicio ---------- */
@@ -563,7 +629,7 @@ function hero(){
   requestAnimationFrame(tick);
   if(S.cid&&(localStorage.tok||location.search.includes('code='))){
     const t=await getTok();
-    if(t){$('#out').hidden=false;$('#lyr').innerHTML='<div class="empty">Reproduce algo en Spotify y aparecerá aquí.</div>';poll();setInterval(poll,6000);return}
+    if(t){$('#out').hidden=false;$('#lnk').hidden=false;$('#lyr').innerHTML='<div class="empty">Reproduce algo en Spotify y aparecerá aquí.</div>';poll();setInterval(poll,6000);return}
   }
   hero();
 })();
