@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Aura 4.1 · Mobile Experience</title>
+<title>Aura 4.2 · Audio Sculpt</title>
 <meta name="theme-color" content="#100c19">
 <meta name="apple-mobile-web-app-title" content="Aura">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -184,10 +184,17 @@ body[data-track-title="full"] .card h1{display:block;overflow:visible}
 }
 @media(max-width:350px){.card{grid-template-columns:minmax(0,64px) minmax(0,1fr);column-gap:8px}}
 .card [title]{cursor:default}
+.aura-brand{gap:12px;color:#f8f4ff;font-size:clamp(28px,3.7vw,44px);font-weight:700;letter-spacing:-.075em}
+.aura-mark{width:42px;height:42px;display:flex;justify-content:center;align-items:center;gap:3px;border-radius:14px;border:1px solid #caafff7d;background:linear-gradient(145deg,#463481,#171427 74%);box-shadow:0 5px 22px #110924ad,0 0 16px #a276ff45}
+.aura-mark i{display:block;width:3px;height:var(--bar);border-radius:5px;background:linear-gradient(#b6fbff,#c49cff);transform:rotate(22deg);box-shadow:0 0 6px #d3bbff70}
+.aura-mark i:nth-child(1){--bar:10px}.aura-mark i:nth-child(2){--bar:17px}.aura-mark i:nth-child(3){--bar:25px}.aura-mark i:nth-child(4){--bar:17px}.aura-mark i:nth-child(5){--bar:10px}
+#mas.aura-real3d[data-pet-view="image"]>.aura3dCanvas{display:block!important}
+#mas.aura-real3d[data-pet-view="image"]>.aura-custom-image{display:none!important}
+@media(max-width:420px){.aura-brand{gap:8px}.aura-mark{width:36px;height:36px}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;800&family=Space+Grotesk:wght@400;600;700&display=swap">
 </head>
-<body data-aura-version="4.1.0"><div class="aura-brand"><span class="aura-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 17 12 5l7 12M8 13h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Aura</span></div>
+<body data-aura-version="4.2.0"><div class="aura-brand"><span class="aura-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Aura</span></div>
 <div class="bg" id="bg"></div><video id="bgv" muted loop playsinline autoplay></video><div class="veil"></div><div class="grain"></div>
 
 <button class="gear" id="gear" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
@@ -220,6 +227,10 @@ body[data-track-title="full"] .card h1{display:block;overflow:visible}
   <label>Tamaño de la mascota <input type="range" id="msz" min="60" max="200" step="5"></label>
   <label>Energía <select id="men"><option value="c">Tranquila</option><option value="n">Normal</option><option value="i">Intensa</option></select></label>
   <label>Mascota <input type="file" id="mfile" accept="image/*" hidden><span class="row"><button class="btn" id="mpick">Usar mi imagen</button><button class="btn" id="mclr">Quitar imagen</button><button class="btn" id="mpos">Reubicar</button></span></label>
+  <label class="sw">Crear relieve 3D de mi imagen<input type="checkbox" id="auraRelief" checked></label>
+  <label>Respuesta al sonido <select id="auraAudioSource"><option value="visual">Pulso visual automático</option><option value="tab">Audio de una pestaña</option><option value="mic">Micrófono</option></select></label>
+  <button class="btn" type="button" id="auraAudioConnect">Conectar audio</button>
+  <small id="auraAudioStatus" role="status"></small>
   <label>Calidad de mascota 3D <select id="aura3dQuality"><option value="auto">Automática</option><option value="high">Alta</option><option value="low">Eco</option><option value="off">2.5D</option></select></label><small id="aura3dStatus" role="status">3D bajo demanda</small><label class="sw">Modo OLED ambiental<input type="checkbox" id="auraOled"></label><small id="auraWakeStatus" role="status">Pantalla activa: disponible según navegador.</small><label class="sw">Mostrar reloj en modo ambiental<input type="checkbox" id="clkOn"></label>
 
   <div class="persona-panel">
@@ -1054,11 +1065,139 @@ auraOled.onchange=auraOledApply;auraOledApply();
 /* Living Companions: progressive WebGL enhancement */
 (()=>{
 const host=document.querySelector('#mas'), choice=document.querySelector('#aura3dQuality'), status=document.querySelector('#aura3dStatus');
-let T, renderer, scene, camera, model, key='', loading=false, failed=false, frame=0, last=0;
+let T,renderer,scene,camera,model,key,detail,badImage,renderSize,renderRatio;
+let loading=false,failed=false,last=0;
+const speakers=[],equalizer=[];
+const reliefOption=document.querySelector('#auraRelief');
+reliefOption.checked=localStorage.getItem('auraRelief')!=='off';
+reliefOption.onchange=()=>{
+  localStorage.setItem('auraRelief',reliefOption.checked?'on':'off');
+  if(!reliefOption.checked&&host.dataset.petView==='image')fallback();
+};
+const audioSource = document.querySelector('#auraAudioSource');
+const audioButton = document.querySelector('#auraAudioConnect');
+const audioStatus = document.querySelector('#auraAudioStatus');
+let audioStream, audioContext, analyser, bins, audioRequest=0;
+const bands=new Float32Array(6);
+function setAudioStatus(text){
+  if(audioStatus.textContent!==text)audioStatus.textContent=text;
+}
+function stopAudio(){
+  audioRequest++;
+  audioStream?.getTracks().forEach(track=>track.stop());
+  if(audioContext)audioContext.close().catch(()=>{});
+  audioStream=audioContext=analyser=bins=null;
+  bands.fill(0);
+  audioButton.textContent='Conectar audio';
+  audioButton.disabled=audioSource.value==='visual';
+  setAudioStatus('Pulso visual activo durante la reproducción.');
+}
+audioSource.onchange=stopAudio;
+audioButton.onclick=async()=>{
+  if(audioStream){stopAudio();return}
+  const request=++audioRequest;
+  audioButton.disabled=true;
+  let stream, context;
+  try{
+    const devices=navigator.mediaDevices;
+    const source=audioSource.value;
+    if(source==='tab'&&!devices?.getDisplayMedia)throw Error('La captura de pestaña no está disponible.');
+    if(source==='mic'&&!devices?.getUserMedia)throw Error('El micrófono no está disponible en este navegador o contexto.');
+    stream=source==='tab'?await devices.getDisplayMedia({video:true,audio:true}):
+      await devices.getUserMedia({audio:true,video:false});
+    if(request!==audioRequest)return;
+    if(!stream.getAudioTracks().length)throw Error('Elegí una pestaña y marcá Compartir audio.');
+    context=new AudioContext();
+    await context.resume();
+    if(request!==audioRequest)return;
+    analyser=context.createAnalyser();
+    analyser.fftSize=2048;
+    analyser.smoothingTimeConstant=.66;
+    context.createMediaStreamSource(stream).connect(analyser);
+    bins=new Uint8Array(analyser.frequencyBinCount);
+    audioStream=stream;audioContext=context;
+    stream.getTracks().forEach(track=>track.addEventListener('ended',()=>{
+      if(audioStream===stream)stopAudio();
+    }));
+    audioButton.textContent='Desconectar audio';
+    setAudioStatus(source==='tab'?'Analizando audio de la pestaña.':'Analizando el micrófono.');
+  }catch(error){
+    if(request===audioRequest)setAudioStatus(error.name==='NotAllowedError'?
+      'Captura cancelada o permiso denegado. Sigue disponible el pulso visual.':error.message);
+  }finally{
+    if(audioStream!==stream){stream?.getTracks().forEach(track=>track.stop());context?.close().catch(()=>{})}
+    if(request===audioRequest)audioButton.disabled=false;
+  }
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&audioSource.value==='mic')stopAudio()});
+addEventListener('pagehide',stopAudio);
+stopAudio();
+const bandEdges=[35,110,250,550,1400,3500,8500];
+function readBands(time,playing,reduced){
+  if(reduced){bands.fill(0);return bands}
+  if(analyser)analyser.getByteFrequencyData(bins);
+  for(let i=0;i<bands.length;i++){
+    let energy=0;
+    if(analyser){
+      const binHz=audioContext.sampleRate/analyser.fftSize;
+      const start=Math.max(1,Math.ceil(bandEdges[i]/binHz));
+      const end=Math.min(bins.length,Math.ceil(bandEdges[i+1]/binHz));
+      for(let j=start;j<end;j++)energy+=bins[j];
+      energy=Math.max(0,energy/(Math.max(1,end-start)*255)-.10);
+    }else if(playing){
+      const beat=(time*2+i*.21)%1;
+      energy=Math.pow(1-beat,4)*(.67-i*.07);
+    }
+    bands[i]+=(energy-bands[i])*.38;
+  }
+  return bands;
+}
+
+
 choice.value=localStorage.getItem('aura3dQuality')||'auto';
-const visible=()=>!document.hidden&&!host.hidden&&host.dataset.petView!=='image'&&choice.value!=='off';
+const visible=()=>!document.hidden&&!host.hidden&&(host.dataset.petView!=='image'||reliefOption.checked)&&choice.value!=='off';
 function fallback(){host.classList.remove('aura-real3d');}
-function disposeModel(){if(!model)return;scene.remove(model);model.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()});model=null;}
+function disposeModel(){if(!model)return;scene.remove(model);model.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){o.material.map?.dispose();o.material.dispose()}});model=null;key=null;speakers.length=equalizer.length=0;}
+function buildRelief(image,steps){
+  const aspect=image.naturalWidth/image.naturalHeight;
+  if(!Number.isFinite(aspect)||aspect<=0)throw Error('Imagen sin dimensiones');
+  const width=2.15*Math.min(1,aspect),height=2.15*Math.min(1,1/aspect);
+  const pixels=document.createElement('canvas');
+  const edge=steps+1;
+  pixels.width=pixels.height=edge;
+  const ctx=pixels.getContext('2d',{willReadFrequently:true});
+  ctx.drawImage(image,0,0,edge,edge);
+  const rgba=ctx.getImageData(0,0,edge,edge).data;
+  const geometry=new T.PlaneGeometry(width,height,steps,steps);
+  const vertices=geometry.attributes.position;
+  for(let y=0;y<edge;y++){
+    for(let x=0;x<edge;x++){
+      const u=x/steps,v=y/steps,index=y*edge+x;
+      let light=0,weight=0;
+      for(let row=Math.max(0,y-1);row<=Math.min(steps,y+1);row++){
+        for(let col=Math.max(0,x-1);col<=Math.min(steps,x+1);col++){
+          const i=(row*edge+col)*4,alpha=rgba[i+3]/255;
+          light+=(rgba[i]*.2126+rgba[i+1]*.7152+rgba[i+2]*.0722)*alpha;
+          weight+=alpha;
+        }
+      }
+      const dome=Math.sin(Math.PI*u)*Math.sin(Math.PI*v);
+      vertices.setZ(index,.045 + dome*(.23 + .16*light/Math.max(1,255*weight)));
+    }
+  }
+  geometry.computeVertexNormals();
+  const texture=new T.Texture(image);
+  texture.colorSpace=T.SRGBColorSpace;
+  texture.needsUpdate=true;
+  const material=new T.MeshStandardMaterial({
+    map:texture,alphaTest:.27,side:T.DoubleSide,roughness:.72,
+    emissive:0xffffff,emissiveMap:texture,emissiveIntensity:.16
+  });
+  const relief=new T.Mesh(geometry,material);
+  disposeModel();
+  model=new T.Group();model.add(relief);scene.add(model);
+  key=image;detail=steps;
+}
 function build(id){disposeModel();model=new T.Group();scene.add(model);const colors={blob:0x42e6a0,cat:0x343044,robot:0xc8e5ef,ghost:0xb7a0ff};const c=colors[id]||colors.blob;
 function part(geo,color,x,y,z,sx=1,sy=1,sz=1,glow=false){const m=new T.Mesh(geo,new T.MeshStandardMaterial({color,roughness:.28,metalness:id==='robot'?.48:.08,emissive:glow?color:0,emissiveIntensity:glow?.45:0}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);model.add(m);return m;}
 const ball=(color,x,y,z,sx,sy,sz,glow=false)=>part(new T.SphereGeometry(1,24,16),color,x,y,z,sx,sy,sz,glow);
@@ -1067,11 +1206,83 @@ if(id==='cat'){for(const x of [-.55,.55]){part(new T.ConeGeometry(.34,.7,24),c,x
 for(const x of [-.29,.29]){ball(id==='robot'?0x67faff:0xffffff,x,.27,.61,.19,.23,.12,id==='robot');if(id!=='robot')ball(0x171526,x,.25,.71,.085,.13,.05);}
 ball(id==='cat'?0xff91b5:0x252138,0,-.1,.66,.11,.055,.055);
 for(const x of [-1,1]){ball(c,x*.83,-.14,0,.19,.34,.21);if(id!=='ghost')ball(c,x*.42,-.72,.16,.29,.16,.31);else ball(c,x*.48,-.68,0,.34,.35,.4);}
+if(id==='robot'){
+  for(const x of [-.96,.96]){
+    part(new T.BoxGeometry(.44,.68,.47),0x151d33,x,-.03,.15);
+    part(new T.TorusGeometry(.16,.034,12,24),0xa996fa,x,-.04,.42);
+    const cone=part(new T.CylinderGeometry(.12,.15,.075,24),0x705af1,x,-.04,.43,1,1,1,true);
+    cone.rotation.x=Math.PI/2;
+    speakers.push(cone);
+  }
+  for(let i=0;i<6;i++){
+    const bar=part(new T.BoxGeometry(.075,.20,.04),i<3?0x9c69ff:0x52e9fb,(i-2.5)*.119,-.38,.555,1,.18,1,true);
+    equalizer.push(bar);
+  }
+}
 if(id==='cat'){const curve=new T.CatmullRomCurve3([new T.Vector3(.55,-.45,-.35),new T.Vector3(1,-.3,-.5),new T.Vector3(1.13,.3,-.5)]);part(new T.TubeGeometry(curve,20,.09,10,false),c,0,0,0);}
 key=id;}
 async function init(){if(loading||renderer||failed)return;loading=true;try{T=await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js');renderer=new T.WebGLRenderer({alpha:true,antialias:true});renderer.setClearColor(0,0);renderer.domElement.className='aura3dCanvas';renderer.domElement.setAttribute('aria-hidden','true');host.appendChild(renderer.domElement);scene=new T.Scene();camera=new T.PerspectiveCamera(34,1,.1,30);camera.position.set(0,.12,5.2);scene.add(new T.HemisphereLight(0xe5f4ff,0x49305d,2.2));for(const [color,power,x,y,z] of [[0xffffff,3,3,4,5],[0x69bfff,2,-3,1,2],[0xb084ff,3,0,3,-3]]){const l=new T.DirectionalLight(color,power);l.position.set(x,y,z);scene.add(l);}renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();failed=true;fallback();status.textContent='WebGL interrumpido · modo 2.5D';});}catch(e){failed=true;fallback();status.textContent='3D no disponible · modo 2.5D';}finally{loading=false;}}
-function tick(t){frame=requestAnimationFrame(tick);if(!visible()||failed){fallback();return;}if(!renderer){init();return;}const low=choice.value==='low'||(choice.value==='auto'&&matchMedia('(max-width: 700px)').matches);if(t-last<(low?33:16))return;last=t;const id=document.querySelector('#chs').value;if(id!==key)build(id);const size=Math.max(64,Math.round(host.clientWidth));const ratio=low?1:Math.min(devicePixelRatio,1.7);if(renderer.domElement.width!==Math.round(size*ratio)){renderer.setPixelRatio(ratio);renderer.setSize(size,size,false);}const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;const playing=host.classList.contains('dance');const a=t/1000;model.rotation.y=reduced?0:Math.sin(a*(playing?2:0.8))*(playing?.35:.15);model.position.y=reduced?0:Math.sin(a*(playing?4:1.6))*(playing?.13:.045);model.scale.y=reduced?1:1+Math.sin(a*2)*.025;renderer.render(scene,camera);host.classList.add('aura-real3d');status.textContent='3D activo · '+(low?'Eco 30 FPS':'Alta calidad');}
-choice.addEventListener('change',()=>{localStorage.setItem('aura3dQuality',choice.value);if(choice.value==='off'){fallback();status.textContent='Modo 2.5D';}});requestAnimationFrame(tick);
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+function tick(t){
+  requestAnimationFrame(tick);
+  if(!visible()||failed){
+    fallback();
+    if(!document.hidden&&!host.hidden&&!failed&&host.dataset.petView==='image'&&!reliefOption.checked){
+      if(model)disposeModel();
+      if(status.textContent!=='Imagen en modo 2.5D')status.textContent='Imagen en modo 2.5D';
+    }
+    return;
+  }
+  if(!renderer){init();return}
+  const low=choice.value==='low'||(choice.value==='auto'&&matchMedia('(max-width: 700px)').matches);
+  if(t-last<(low?33:16))return;
+  last=t;
+  const isImage=host.dataset.petView==='image';
+  const image=isImage?host.querySelector('.aura-custom-image'):null;
+  const id=document.querySelector('#chs').value;
+  const steps=low?24:44;
+  if(isImage){
+    if(!image?.complete||!image.naturalWidth){fallback();return}
+    if(image===badImage){fallback();return}
+    if(image!==key||steps!==detail){
+      try{buildRelief(image,steps)}
+      catch{badImage=image;fallback();status.textContent='Relieve no disponible · imagen 2.5D';return}
+    }
+  }else if(id!==key)build(id);
+  const size=Math.max(64,Math.round(host.clientWidth));
+  const ratio=low?1:Math.min(devicePixelRatio,1.7);
+  if(size!==renderSize||ratio!==renderRatio){
+    renderer.setPixelRatio(ratio);renderer.setSize(size,size,false);
+    renderSize=size;renderRatio=ratio;
+  }
+  const reduced=reducedMotion.matches;
+  const playing=host.classList.contains('dance');
+  const a=t/1000;
+  const levels=readBands(a,playing,reduced);
+  const bass=(levels[0]+levels[1])*.5;
+  const mids=(levels[2]+levels[3])*.5;
+  model.rotation.y=reduced?0:Math.sin(a*(isImage?1:1.65))*(isImage?.28:.14+bass*.25);
+  model.rotation.x=reduced||!isImage?0:Math.sin(a*.8)*.10;
+  model.position.y=reduced?0:Math.sin(a*2)*.038+bass*.11;
+  model.scale.y=1+bass*.085;
+  model.scale.x=1+mids*.055;
+  if(!isImage&&id==='robot'){
+    for(const speaker of speakers){
+      speaker.position.z=.43+bass*.18;
+      speaker.scale.set(1+bass*.30,1+bass*.30,1);
+      speaker.material.emissiveIntensity=.2+bass*2.3;
+    }
+    equalizer.forEach((bar,index)=>{
+      bar.scale.y=.18+levels[index]*1.9;
+      bar.material.emissiveIntensity=.18+levels[index]*2.1;
+    });
+  }
+  renderer.render(scene,camera);
+  host.classList.add('aura-real3d');
+  const message=(isImage?'Relieve 3D de tu imagen':'Personaje 3D activo')+(low?' · Eco':'');
+  if(status.textContent!==message)status.textContent=message;
+}
+choice.addEventListener('change',()=>{localStorage.setItem('aura3dQuality',choice.value);if(choice.value==='off'){fallback();disposeModel();status.textContent='Modo 2.5D';}});requestAnimationFrame(tick);
 })();
 
 </script>

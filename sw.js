@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'aura-mobile:' + self.registration.scope + ':';
-const CACHE = CACHE_PREFIX + '4.1.0';
+const CACHE = CACHE_PREFIX + '4.2.0';
 const SHELL = ['./index.html','./mobile.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 const scope = self.registration.scope;
 const shellURLs = new Set(SHELL.map(path => new URL(path,scope).href));
