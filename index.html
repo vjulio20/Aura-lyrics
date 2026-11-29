@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Aura · Lyrics</title>
+<title>Aura · Personalidades</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Fraunces:opsz,wght@9..144,500..800&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
 <style>
 :root{--a:#8b7bff;--blur:16px;--dim:.5;--ink:#f6f3ff;--mut:rgba(246,243,255,.55);--glass:rgba(255,255,255,.07);--line:rgba(255,255,255,.13);font-family:'Bricolage Grotesque',system-ui,sans-serif}
@@ -135,9 +135,15 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--a)}
 .hero details{color:var(--mut);font-size:14px}.hero summary{cursor:pointer;margin-bottom:10px}.hero .hint{font-size:13px}
 @media(prefers-reduced-motion:reduce){.mas,.mas *{animation:none!important}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.persona-panel{border-top:1px solid var(--line);padding-top:18px;display:flex;flex-direction:column;gap:14px}
+.persona-panel h3{font-size:20px}.persona-panel small{color:var(--mut);line-height:1.45}
+.persona-panel .row>*{flex:1;min-width:0}.persona-panel .btn{font-size:12px;padding:10px}
+.persona-panel label{gap:7px}
+
 </style>
 </head>
-<body>
+<body data-aura-version="2.0.0">
 <div class="bg" id="bg"></div><video id="bgv" muted loop playsinline autoplay></video><div class="veil"></div><div class="grain"></div>
 
 <button class="gear" id="gear" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
@@ -168,6 +174,32 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--a)}
   <label>Energía <select id="men"><option value="c">Tranquila</option><option value="n">Normal</option><option value="i">Intensa</option></select></label>
   <label>Mascota <input type="file" id="mfile" accept="image/*" hidden><span class="row"><button class="btn" id="mpick">Usar mi imagen</button><button class="btn" id="mclr">Restaurar</button><button class="btn" id="mpos">Reubicar</button></span></label>
   <label class="sw">Mostrar reloj en modo ambiental<input type="checkbox" id="clkOn"></label>
+
+  <div class="persona-panel">
+    <h3>Personalidad de Aura</h3>
+    <small>Cada personaje conserva su propio carácter y progreso en este dispositivo.</small>
+    <label>Estilo de diálogo
+      <select id="personaStyle">
+        <option value="auto">Personalidad propia</option>
+        <option value="vacilon">Más vacilón</option>
+        <option value="tranqui">Más tranquilo</option>
+        <option value="sarcastico">Más sarcástico</option>
+        <option value="geek">Más geek</option>
+      </select>
+    </label>
+    <label>Frecuencia de comentarios <input type="range" id="personaFreq" min="0" max="100" step="5"></label>
+    <label>Intensidad tica <input type="range" id="personaIntensity" min="1" max="5" step="1"></label>
+    <label class="sw">Expresiones fuertes<input type="checkbox" id="personaStrong"></label>
+    <label class="sw">Frases virales y memes<input type="checkbox" id="personaMemes"></label>
+    <label class="sw">Reacciones automáticas<input type="checkbox" id="personaAuto"></label>
+    <div class="row">
+      <button class="btn" id="personaReset">Reiniciar esta personalidad</button>
+      <button class="btn" id="personaImport">Importar diccionario JSON</button>
+    </div>
+    <input type="file" id="personaFile" accept="application/json,.json" hidden>
+    <small id="personaStatus">Personalidades guardadas localmente.</small>
+  </div>
+
   <button class="btn" id="lnk" hidden>Copiar enlace para compartir</button>
   <button class="btn" id="out" hidden>Desconectar Spotify</button>
 </aside>
@@ -556,7 +588,7 @@ function say(t,ms=3400){
   const r=mas.getBoundingClientRect();bub.classList.toggle('rt',r.left+r.width/2<innerWidth/2);
   bub.textContent=t;bub.classList.add('on');clearTimeout(bt);bt=setTimeout(()=>bub.classList.remove('on'),ms);
 }
-setInterval(()=>{if(S.play&&Math.random()<.3)say(pick(PH.idle))},14000);
+/* Idle chatter is managed by Aura Persona Engine. */
 $('#sayOn').checked=P.say!==false;$('#sayOn').onchange=e=>{P.say=e.target.checked;save()};
 $('#lnk').onclick=()=>{
   const u=RU+'?cid='+encodeURIComponent(S.cid);
@@ -633,6 +665,156 @@ function hero(){
   }
   hero();
 })();
+
+/* ---------- Aura Persona Engine v2 ---------- */
+(()=>{
+  const PERSONAS={
+    blob:{name:'Blob',base:'vacilon',hello:['¡Llegó la alegría!','Mae, qué buena vibra.','Aquí estoy, pura vida.'],likes:['pop','dance','indie'],quirk:'optimista y expresivo'},
+    cat:{name:'Gato',base:'sarcastico',hello:['¿Qué fue? No estaba durmiendo.','Mmm… aceptable.','Te escucho, humano.'],likes:['rock','jazz','alternative'],quirk:'independiente y mordaz'},
+    robot:{name:'Robot',base:'geek',hello:['Sistema listo. ¡Dale play!','Analizando el ritmo… aprobado.','¡Bip! Buena selección.'],likes:['electronic','synthwave','techno'],quirk:'curioso y tecnológico'},
+    ghost:{name:'Fantasma',base:'tranqui',hello:['Uuuu… aquí andamos.','Qué atmósfera más tuanis.','Acompañando desde el más allá.'],likes:['ambient','classical','lofi'],quirk:'sereno y algo misterioso'}
+  };
+  const DEFAULTS={style:'auto',frequency:55,intensity:3,strong:false,memes:true,auto:true,affinity:0,interactions:0,lastTrack:'',lastLine:'',lastAt:0,level:1,xp:0};
+  let profiles={};
+  try{profiles=JSON.parse(localStorage.getItem('auraPersonas')||'{}')}catch{}
+  let dictionary=[];
+  try{dictionary=JSON.parse(localStorage.getItem('auraPhraseDictionary')||'[]')}catch{}
+  const getChar=()=>($('#chs')?.value||P.ch||'blob');
+  const getProfile=(id=getChar())=>{
+    if(!profiles[id])profiles[id]={...DEFAULTS};
+    return profiles[id];
+  };
+  const saveProfiles=()=>{try{localStorage.setItem('auraPersonas',JSON.stringify(profiles))}catch{}};
+  const persona=()=>{const id=getChar(),base=PERSONAS[id]||PERSONAS.blob,p=getProfile(id);return {...base,...p,id,style:p.style==='auto'?base.base:p.style}};
+  const phrases=[
+    ['Mae, esa canción viene cargadita.','reaccion_muletilla',2,'tranqui'],
+    ['Qué buena nota de canción.','reaccion_muletilla',1,'tranqui'],
+    ['Diay, ¿y ese temazo?','viral_meme',2,'vacilon'],
+    ['Está demasiado tuanis.','reaccion_muletilla',1,'vacilon'],
+    ['No voy a mentir: está pegando.','reaccion_muletilla',2,'sarcastico'],
+    ['Eso estuvo fino, fino.','reaccion_muletilla',1,'geek'],
+    ['Se activó el modo bailarín.','viral_meme',1,'vacilon'],
+    ['Mae, qué nivel de producción.','brete_dia_a_dia',1,'geek'],
+    ['Un temita para resetear el sistema.','brete_dia_a_dia',1,'geek'],
+    ['Suave un toque… disfrutemos el viaje.','reaccion_muletilla',1,'tranqui'],
+    ['¿Otra? Yo no me opongo.','fiesta_guaro',2,'vacilon'],
+    ['Esto pide volumen responsable.','fiesta_guaro',1,'sarcastico'],
+    ['No juzgo gustos… bueno, un poquito.','chisme_tiradera',2,'sarcastico'],
+    ['Aquí hay buen gusto musical. Confirmado.','reaccion_muletilla',1,'geek'],
+    ['Qué pecado que se acabe tan rápido.','reaccion_muletilla',1,'tranqui'],
+    ['Mae, esa entrada estuvo criminal.','viral_meme',2,'vacilon'],
+    ['La vibra cambió. Estoy tomando nota.','reaccion_muletilla',1,'geek'],
+    ['Me agarró fuera de base esa canción.','viral_meme',2,'sarcastico'],
+    ['No hace falta entenderla; se siente.','reaccion_muletilla',1,'tranqui'],
+    ['Bueno, bueno… tenemos playlist.','brete_dia_a_dia',1,'sarcastico'],
+    ['Qué madre, se acabó. Pongamos otra.','reaccion_muletilla',2,'vacilon'],
+    ['Modo concentración: activado.','brete_dia_a_dia',1,'geek'],
+    ['Estoy aquí por la música y los snacks.','ligues_comida',1,'vacilon'],
+    ['Pura vida, seguimos en la nota.','reaccion_muletilla',1,'tranqui']
+  ].map((x,i)=>({id:i+1,expresion:x[0],categoria:x[1],intensidad:x[2],tono:x[3],pais:'Costa Rica'}));
+  const allPhrases=()=>[...phrases,...dictionary];
+  const choose=(arr)=>arr[Math.floor(Math.random()*arr.length)];
+  const status=(t)=>{const e=$('#personaStatus');if(e)e.textContent=t};
+  function syncUI(){
+    const p=persona();
+    if($('#personaStyle'))$('#personaStyle').value=p.style==='vacilon'||p.style==='tranqui'||p.style==='sarcastico'||p.style==='geek'?p.style:'auto';
+    if($('#personaFreq'))$('#personaFreq').value=p.frequency;
+    if($('#personaIntensity'))$('#personaIntensity').value=p.intensity;
+    if($('#personaStrong'))$('#personaStrong').checked=p.strong;
+    if($('#personaMemes'))$('#personaMemes').checked=p.memes;
+    if($('#personaAuto'))$('#personaAuto').checked=p.auto;
+    status(`${p.name}: ${p.quirk}. Nivel ${p.level} · ${p.xp} XP · ${p.interactions} interacciones.`);
+  }
+  function update(field,value){const p=getProfile();p[field]=value;saveProfiles();syncUI()}
+  $('#personaStyle').onchange=e=>update('style',e.target.value);
+  $('#personaFreq').oninput=e=>update('frequency',+e.target.value);
+  $('#personaIntensity').oninput=e=>update('intensity',+e.target.value);
+  $('#personaStrong').onchange=e=>update('strong',e.target.checked);
+  $('#personaMemes').onchange=e=>update('memes',e.target.checked);
+  $('#personaAuto').onchange=e=>update('auto',e.target.checked);
+  $('#personaReset').onclick=()=>{profiles[getChar()]={...DEFAULTS};saveProfiles();syncUI();status('Personalidad reiniciada para este personaje.')};
+  $('#personaImport').onclick=()=>$('#personaFile').click();
+  $('#personaFile').onchange=async e=>{
+    const f=e.target.files?.[0];e.target.value='';if(!f)return;
+    try{
+      const j=JSON.parse(await f.text()),arr=Array.isArray(j)?j:j.expresiones;
+      if(!Array.isArray(arr)||!arr.length)throw new Error('El JSON debe contener un arreglo "expresiones".');
+      dictionary=arr.filter(x=>x&&typeof x.expresion==='string').map((x,i)=>({...x,id:x.id||i+1}));
+      localStorage.setItem('auraPhraseDictionary',JSON.stringify(dictionary));
+      status(`Diccionario importado: ${dictionary.length} expresiones.`);
+      toast(`Diccionario cargado: ${dictionary.length} frases`);
+    }catch(err){status('No se pudo importar: '+err.message);toast('JSON no válido')}
+  };
+  function award(p){
+    p.interactions++;p.affinity=Math.min(100,p.affinity+1);p.xp+=5;
+    const level=1+Math.floor(p.xp/100);p.level=level;saveProfiles();syncUI();
+  }
+  function eligiblePhrase(p,style){
+    return allPhrases().filter(x=>{
+      const intensity=Number(x.intensidad||1);
+      if(intensity>p.intensity)return false;
+      if(intensity>=4&&!p.strong)return false;
+      if((x.categoria==='viral_meme'||x.categoria==='viral_meme')&&!p.memes)return false;
+      return !x.tono||x.tono===style||style==='vacilon'||style==='sarcastico'||style==='geek'||style==='tranqui';
+    });
+  }
+  let lastEventAt=0;
+  function speak(event,forced=false){
+    const p=persona();if(!p.auto&&!forced)return;
+    if(P.say===false||mas.hidden)return;
+    const now=Date.now(),cooldown=event==='click'?2200:10000;
+    if(!forced&&now-lastEventAt<cooldown)return;
+    if(!forced&&Math.random()*100>p.frequency)return;
+    let line='';
+    if(event==='hello')line=choose(p.hello);
+    else if(event==='sleep')line=choose(['Me quedé esperando…','Zzz… cuando quieras seguimos.','Pausa técnica.']);
+    else if(event==='nolyr')line=choose(['No encontré la letra, pero el ritmo sí.','Sin letra también hay fiesta.','La letra se escondió. Yo no.']);
+    else if(event==='click')line=choose(['¡Ey! Con cuidado con las cosquillas.','¿Me llamabas?','¡Presente, mae!','Eso cuenta como cariño.']);
+    else if(event==='track')line=choose(['Nueva canción, nueva escena.','A ver qué nos trae esta pista.','Cambio de soundtrack detectado.']);
+    else if(event==='pause')line=choose(['Pausa para respirar.','Bueno, descansamos un toque.','Silencio cinematográfico.']);
+    else if(event==='play')line=choose(['¡Seguimos!','Volvió la música.','Dale, que esto apenas empieza.']);
+    else {
+      const list=eligiblePhrase(p,p.style);
+      const prev=p.lastLine;
+      const q=list.filter(x=>x.expresion!==prev);
+      const item=choose(q.length?q:list);
+      if(item)line=item.expresion;
+    }
+    if(!line)return;
+    p.lastLine=line;p.lastAt=now;lastEventAt=now;award(p);
+    originalSay(line,event==='click'?2500:3400);
+  }
+  const originalSay= say;
+  // Route existing speech through persona-aware dialogue while retaining the original bubble renderer.
+  say=function(t,ms=3400){
+    if(typeof t==='string'&&t.length)originalSay(t,ms);
+  };
+  const oldClick=mas.onclick;
+  mas.onclick=(e)=>{
+    if(mas._drag)return;
+    gesture();sing();speak('click',true);
+    for(let i=0;i<4;i++){const h=document.createElement('span');h.className='hrt';h.textContent='♥';h.style.setProperty('--x',(Math.random()*80-40)+'px');h.style.animationDelay=i*.12+'s';mas.appendChild(h);setTimeout(()=>h.remove(),1900)}
+  };
+  const oldSetTrack=setTrack;
+  setTrack=function(t,c){const before=S.id;oldSetTrack(t,c);if(before!==S.id){const p=persona();if(p.lastTrack!==t.id){p.lastTrack=t.id;saveProfiles();speak('track');}}};
+  const oldSetPlay=setPlay;
+  setPlay=function(v){const was=S.play;oldSetPlay(v);if(was!==v)speak(v?'play':'pause')};
+  const oldApplyMascot=applyMascot;
+  applyMascot=async function(){await oldApplyMascot();syncUI();};
+  const oldMood=mood;
+  mood=function(){oldMood();};
+  // Replace legacy random chatter with a lower-frequency, personality-aware idle event.
+  setInterval(()=>{if(S.play&&!document.hidden&&Math.random()<.45)speak('idle')},17000);
+  const originalGetLyrics=getLyrics;
+  getLyrics=async function(t){await originalGetLyrics(t);if(!S.lines.length)speak('nolyr')};
+  const oldHero=hero;
+  syncUI();
+  window.AuraPersonality={
+    profiles,PERSONAS,get current(){return persona()},
+    exportDictionary(){return JSON.stringify({nombre:'Diccionario de expresiones ticas',version:'1.0.0',pais:'Costa Rica',idioma:'es-CR',expresiones:allPhrases()},null,2)}
+  };
+})();
+
 </script>
 </body>
 </html>
