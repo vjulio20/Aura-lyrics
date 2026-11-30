@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Aura 4.6.2 · Connect</title>
+<title>Aura 4.8 · Biblioteca y neón</title>
 <meta name="theme-color" content="#100c19">
 <meta name="apple-mobile-web-app-title" content="Aura">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -267,10 +267,17 @@ body.aura-oled.amb #mas .pet-spectrum{display:none!important}
 #auraSpotifyDevices{list-style:none;padding:0;display:grid;gap:4px}
 #auraSpotifyDevices .btn{width:100%;text-align:left;overflow-wrap:anywhere}
 #auraSource{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+body[data-lyric-neon="aurora"]{--lyric-core:#dcfff5;--lyric-glow:#21e6ad}
+body[data-lyric-neon="violeta"]{--lyric-core:#f7eaff;--lyric-glow:#b06cff}
+body[data-lyric-neon="ambar"]{--lyric-core:#fff4d3;--lyric-glow:#ffae32}
+body[data-lyric-neon]:not([data-lyric-neon="off"]) #lyr .l.on{color:var(--lyric-core);text-shadow:0 1px 3px #000,0 0 .20em var(--lyric-glow),0 0 .55em var(--lyric-glow)}
+#lyr .l .tr{text-shadow:0 1px 3px #121018}
+@media(forced-colors:active){#lyr .l.on,#lyr .l .tr{text-shadow:none!important}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;800&family=Space+Grotesk:wght@400;600;700&display=swap">
 </head>
-<body data-aura-version="4.6.2"><div class="aura-brand"><span class="aura-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Aura</span></div>
+<body data-aura-version="4.8.0"><div class="aura-brand"><span class="aura-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Aura</span></div>
 <div class="bg" id="bg"></div><video id="bgv" muted loop playsinline autoplay></video><div class="veil"></div><div class="grain"></div>
 
 <button class="gear" id="gear" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
@@ -298,8 +305,10 @@ body.aura-oled.amb #mas .pet-spectrum{display:none!important}
   <label>Alineación <select id="aln"><option value="left">Izquierda</option><option value="center">Centro</option></select></label>
   <label>Desenfoque <input type="range" id="blur" min="0" max="44" step="1"></label>
   <label>Oscuridad <input type="range" id="dim" min="0" max="90" step="1"></label>
+  <label>Neón del verso activo <select id="lyricNeon"><option value="off">Clásico</option><option value="aurora">Aurora · verde</option><option value="violeta">Violeta</option><option value="ambar">Ámbar</option></select></label>
   <label>Traducir letras a <select id="tl"><option value="">Desactivada</option><option value="es">Español</option><option value="en">English</option><option value="pt">Português</option><option value="fr">Français</option><option value="it">Italiano</option><option value="de">Deutsch</option></select></label>
   <label>Idioma de la letra <select id="lyricSource"><option value="auto">Detectar si está disponible (inglés por defecto)</option><option value="en">Inglés</option><option value="es">Español</option><option value="pt">Portugués</option><option value="fr">Francés</option><option value="it">Italiano</option><option value="de">Alemán</option></select></label>
+  <small>Cuando hace falta traducir en línea, Aura envía los versos al servicio de traducción.</small>
   <small id="translationNote" role="status"></small><button type="button" class="btn" id="retryTranslation" hidden>Reintentar traducción</button>
   </div></details>
   <details class="aura-settings-group"><summary>Mascota, accesorios y sonido</summary><div class="aura-settings-items">
@@ -392,7 +401,9 @@ body.aura-oled.amb #mas .pet-spectrum{display:none!important}
   <button class="btn" id="auraFindDevices">Dispositivos de Spotify</button>
   <ul id="auraSpotifyDevices"></ul>
   <h3>Mi música</h3>
-  <p>La cola dura esta sesión. Tus archivos se reproducen en el dispositivo.</p>
+  <label><input type="checkbox" id="rememberMusic" disabled> Guardar biblioteca en este dispositivo</label>
+  <p id="libraryNote" role="status">La cola dura esta sesión salvo que elijás guardarla.</p>
+  <button type="button" class="btn" hidden id="resumeMusic">Continuar donde quedé</button>
   <div class="row"><button class="btn p" id="auraOpenLocal">Agregar audio</button><button class="btn" id="auraLrcPick" disabled>Adjuntar letra .lrc</button><button class="btn" id="auraClearQueue" disabled>Vaciar cola</button></div>
   <input id="auraLocalFiles" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.opus" multiple hidden>
   <input id="auraLrcFile" type="file" accept=".lrc,text/plain" hidden>
@@ -675,6 +686,22 @@ $('#clkOn').checked=P.clock!==false;$('#clkOn').onchange=e=>{P.clock=e.target.ch
 clock();setInterval(clock,15000);
 
 /* ---------- traducción ---------- */
+const neon=$('#lyricNeon');
+neon.value=P.lyricNeon||'off';
+document.body.dataset.lyricNeon=neon.value;
+neon.onchange=()=>{document.body.dataset.lyricNeon=P.lyricNeon=neon.value;save()};
+function boundedTranslation(task,ms,onLate){
+  let timer,expired=false;
+  const timeout=new Promise((_,reject)=>{
+    timer=setTimeout(()=>{expired=true;reject(new Error('Tiempo de espera agotado'))},ms);
+  });
+  const operation=Promise.resolve(task).then(value=>{
+    if(expired)onLate?.(value);
+    return value;
+  });
+  return Promise.race([operation,timeout]).finally(()=>clearTimeout(timer));
+}
+
 let translationRun=0,translationRequest;
 async function translate(){
   const run=++translationRun;
@@ -688,7 +715,7 @@ async function translate(){
   $('#retryTranslation').hidden=true;
   if(!target||!lines.length){status(target?'Esperando la letra.':'Traducción desactivada en este dispositivo.');return}
   const words=[...new Set(lines.map(line=>line.x).filter(x=>x.trim()&&x!=='♪'))];
-  let source=P.lyricSource||'auto',detector,translator;
+  let source=P.lyricSource||(S.demo?'es':'auto'),detector,translator;
   const table=new Map();
   function render(){
     if(!current())return;
@@ -706,8 +733,8 @@ async function translate(){
       source='en';
       if(self.LanguageDetector){
         try{
-          detector=await LanguageDetector.create();
-          const result=await detector.detect(words.join(' ').slice(0,450));
+          detector=await boundedTranslation(LanguageDetector.create(),1500,d=>d.destroy?.());
+          const result=await boundedTranslation(detector.detect(words.join(' ').slice(0,450)),1500);
           if(result[0]?.confidence>=.65)source=result[0].detectedLanguage.split('-')[0];
         }catch{}
       }
@@ -721,7 +748,7 @@ async function translate(){
     }catch{}
     render();
     if(table.size<words.length&&self.Translator){
-      try{translator=await Translator.create({sourceLanguage:source,targetLanguage:target})}catch{}
+      try{translator=await boundedTranslation(Translator.create({sourceLanguage:source,targetLanguage:target}),2500,t=>t.destroy?.())}catch{}
     }
     if(!current())return;
     let quota=false;
@@ -729,19 +756,19 @@ async function translate(){
       if(!current())return;
       if(table.has(word))continue;
       let text;
-      if(translator){try{text=await translator.translate(word)}catch{}}
+      if(translator){try{text=await boundedTranslation(translator.translate(word),2000)}catch{translator.destroy?.();translator=null}}
       if(!current())return;
       if(!text&&!quota&&navigator.onLine){
         if(new TextEncoder().encode(word).length>500)continue;
         const url='https://api.mymemory.translated.net/get?'+new URLSearchParams({q:word,langpair:source+'|'+target});
         try{
-          const response=await fetch(url,{signal:request.signal});
+          const response=await boundedTranslation(fetch(url,{signal:request.signal}),6500);
           if(response.status===429){quota=true;continue}
           if(!response.ok)break;
-          const json=await response.json();
+          const json=await boundedTranslation(response.json(),3500);
           if(json.quotaFinished||Number(json.responseStatus)===429){quota=true;continue}
           if(Number(json.responseStatus)===200)text=json.responseData?.translatedText;
-        }catch{break}
+        }catch{request.abort();break}
       }
       if(!current())return;
       if(typeof text==='string'&&text.trim()){
@@ -973,7 +1000,7 @@ function demoSpectrum(){
 }
 function demoLyrics(){
   const t=['Las luces se encienden despacio','La avenida respira conmigo','Cada paso deja un color en el suelo','Seguimos brillando hasta que amanezca'];
-  S.lines=t.map((x,i)=>({t:i*4,x}));drawLyrics();
+  S.lines=t.map((x,i)=>({t:i*4,x}));drawLyrics();translate();
 }
 function playDemo(){
   prepareDemoAnalysis();
@@ -1009,6 +1036,7 @@ const localActive=()=>S.source==='local';
 const spotifyActive=()=>!S.source||S.source==='spotify';
 function setSource(source){
   if(S.source===source)return;
+  checkpoint(true);
   const spotifyWasPlaying=spotifyActive()&&S.play;
   sourceGeneration++;spotifyPollRevision++;
   transferPending=null;
@@ -1049,7 +1077,7 @@ function parseLocalLyrics(text){
 }
 function showLocalLyrics(){
   S.plain=false;S.lines=localQueue[localIndex]?.lyrics||[];
-  drawLyrics(S.lines.length?null:'Agregá un archivo .lrc desde Mi música para ver letras sincronizadas.');
+  drawLyrics(S.lines.length?null:'Agregá un archivo .lrc desde Mi música para ver letras sincronizadas.');translate();
 }
 function renderQueue(){
   const list=$('#auraQueue');list.replaceChildren();
@@ -1065,6 +1093,7 @@ function renderQueue(){
   $('#auraClearQueue').disabled=!localQueue.length;
 }
 function playLocal(index){
+  resumeButton.hidden=true;
   const track=localQueue[index];
   if(!track)return;
   const switching=!localActive();
@@ -1121,7 +1150,8 @@ function updateShuffle(){
 }
 playbackSource.onclick=()=>{renderQueue();sourceDialog.showModal()};
 $('#auraOpenLocal').onclick=()=>$('#auraLocalFiles').click();
-$('#auraLocalFiles').onchange=event=>{
+$('#auraLocalFiles').onchange=async event=>{
+  await libraryReady;
   const before=localQueue.length;
   const files=[...event.target.files];
   for(const file of files){
@@ -1134,7 +1164,7 @@ $('#auraLocalFiles').onchange=event=>{
   if(!files.length)return;
   if(localQueue.length===before){toast('No se agregaron archivos nuevos compatibles.');return}
   if(!before)playLocal(0);
-  updateShuffle();renderQueue();
+  updateShuffle();renderQueue();if(remember.checked)storeLibrary();
   if(!sourceDialog.open)sourceDialog.showModal();
 };
 $('#auraShuffle').onchange=updateShuffle;
@@ -1148,12 +1178,14 @@ $('#auraLrcFile').onchange=async event=>{
   let lyrics;
   try{lyrics=parseLocalLyrics(await file.text())}catch{toast('No se pudo abrir la letra.');return}
   if(!lyrics.length){toast('El archivo .lrc no contiene tiempos válidos.');return}
-  track.lyrics=lyrics;
+  track.lyrics=lyrics;if(remember.checked)storeLibrary();
   if(localActive()&&localQueue[localIndex]===track)showLocalLyrics();
   renderQueue();toast('Letra sincronizada agregada.');
 };
 $('#auraClearQueue').onclick=()=>{
   localQueue.length=historyQueue.length=shuffled.length=0;localIndex=-1;
+  resumeButton.hidden=true;position=null;try{localStorage.removeItem(positionKey)}catch{}
+  if(remember.checked)storeLibrary();
   if(localActive())openSpotify();
   renderQueue();
 };
@@ -1378,6 +1410,78 @@ async function transferDevice(device){
   }finally{refreshVolume()}
 }
 refreshVolume();
+const libraryKey='music-library-v1',positionKey='auraMusicPosition';
+const remember=$('#rememberMusic'),resumeButton=$('#resumeMusic'),libraryNote=$('#libraryNote');
+let position=null,lastCheckpoint=0;
+function checkpoint(force=false){
+  if(!remember.checked||!localActive()||!localQueue[localIndex]||
+     demoPlayer.currentSrc!==localObjectURL||!Number.isFinite(demoPlayer.duration))return;
+  if(!force&&Date.now()-lastCheckpoint<3000)return;
+  lastCheckpoint=Date.now();
+  position={id:localQueue[localIndex].id,time:demoPlayer.currentTime};
+  try{localStorage.setItem(positionKey,JSON.stringify(position))}catch{}
+}
+function libraryTransaction(database,action,write=false){
+  return new Promise((resolve,reject)=>{
+    const transaction=database.transaction('k',write?'readwrite':'readonly');
+    const request=action(transaction.objectStore('k'));
+    transaction.oncomplete=()=>resolve(request.result);
+    transaction.onabort=()=>reject(transaction.error||new Error('Transacción cancelada'));
+  });
+}
+let database,saveRevision=0;
+function storeLibrary(){
+  if(!database)return;
+  const revision=++saveRevision,enabled=remember.checked;
+  libraryNote.textContent=enabled?'Guardando biblioteca…':'Eliminando la copia guardada…';
+  libraryTransaction(database,store=>enabled?store.put(localQueue,libraryKey):store.delete(libraryKey),true)
+    .then(()=>{
+      if(revision!==saveRevision)return;
+      libraryNote.textContent=enabled?'Biblioteca guardada en este navegador.':'Cola disponible solo durante esta sesión.';
+    }).catch(()=>{
+      if(revision!==saveRevision)return;
+      libraryNote.textContent=enabled?'No se pudo guardar el cambio. Revisá el espacio disponible.':'No se pudo borrar la copia. Volvé a intentarlo.';
+      if(!enabled)remember.checked=true;
+    });
+}
+remember.onchange=()=>{
+  if(!remember.checked){
+    position=null;resumeButton.hidden=true;
+    try{localStorage.removeItem(positionKey)}catch{}
+  }else checkpoint(true);
+  storeLibrary();
+};
+resumeButton.onclick=()=>{
+  const index=localQueue.findIndex(track=>track.id===position?.id);
+  if(index<0)return;
+  const time=position.time;
+  playLocal(index);S.localSeek=time;
+  resumeButton.hidden=true;sourceDialog.close();
+};
+const libraryReady=(async()=>{
+  try{
+    database=await db;
+    if(!database)throw Error();
+    const saved=await libraryTransaction(database,store=>store.get(libraryKey));
+    if(Array.isArray(saved)){
+      remember.checked=true;
+      for(const track of saved)if(track?.file instanceof Blob&&typeof track.id==='string'&&Array.isArray(track.lyrics))localQueue.push(track);
+      try{position=JSON.parse(localStorage.getItem(positionKey))}catch{}
+      const found=localQueue.find(track=>track.id===position?.id);
+      if(found&&Number.isFinite(position.time)){
+        resumeButton.textContent='Continuar · '+found.name+' · '+fmt(position.time);
+        resumeButton.hidden=false;
+      }
+      renderQueue();libraryNote.textContent='Biblioteca recuperada en este dispositivo.';
+    }
+    remember.disabled=false;
+  }catch{libraryNote.textContent='El navegador solo permite la cola de esta sesión.'}
+})();
+demoPlayer.addEventListener('timeupdate',()=>checkpoint());
+demoPlayer.addEventListener('pause',()=>checkpoint(true));
+addEventListener('pagehide',()=>checkpoint(true));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)checkpoint(true)});
+
 /* ---------- pantalla de inicio ---------- */
 function hero(){
   $('#lyr').innerHTML=`<div class="hero"><h2>Tu música,<br>tu escena.</h2>
