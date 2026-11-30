@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Aura 4.4 · Studio Demo</title>
+<title>Aura 4.5 · Music Library</title>
 <meta name="theme-color" content="#100c19">
 <meta name="apple-mobile-web-app-title" content="Aura">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -244,10 +244,22 @@ body.aura-oled.amb #mas .pet-spectrum{display:none!important}
   .aura-compact .card{align-self:start}
 }
 @media(max-width:350px){.aura-compact .card{grid-template-columns:minmax(0,64px) minmax(0,1fr)}}
+.aura-sources{width:min(480px,calc(100% - 24px));max-height:85dvh;margin:auto;border:1px solid #ffffff40;border-radius:22px;background:#1b1529;color:var(--ink);padding:18px;overflow:auto}
+.aura-sources::backdrop{background:#070611b8}
+.aura-sources header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.aura-sources .row{flex-wrap:wrap;gap:8px;margin:12px 0}
+.aura-sources .btn{min-height:44px}
+.aura-sources label{display:flex;align-items:center;gap:7px;margin:8px 0}
+.aura-sources p{color:#cec3df;font-size:13px;line-height:1.45;margin:8px 0}
+#auraQueue{display:grid;gap:5px;padding:0;list-style:none}
+#auraQueue button{width:100%;text-align:left;overflow-wrap:anywhere}
+#auraQueue button[aria-current]{border-color:var(--a);background:#9c7cff22}
+#auraSource{margin-top:6px;padding:4px 9px;border:1px solid var(--line);border-radius:999px;font-size:12px;min-height:28px}
+#auraSource:after{content:' ⌄';opacity:.7}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;800&family=Space+Grotesk:wght@400;600;700&display=swap">
 </head>
-<body data-aura-version="4.4.0"><div class="aura-brand"><span class="aura-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Aura</span></div>
+<body data-aura-version="4.5.0"><div class="aura-brand"><span class="aura-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Aura</span></div>
 <div class="bg" id="bg"></div><video id="bgv" muted loop playsinline autoplay></video><div class="veil"></div><div class="grain"></div>
 
 <button class="gear" id="gear" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
@@ -284,6 +296,9 @@ body.aura-oled.amb #mas .pet-spectrum{display:none!important}
   <label class="sw">Reproductor compacto<input type="checkbox" id="auraCompact"></label>
   <button type="button" class="btn" id="auraDemoAction">Probar demo con sonido</button>
   <label class="sw">Accesorios musicales<input type="checkbox" id="auraMusicGear" checked></label>
+  <label>Personalizar compañero <select id="auraGearPet"><option value="blob">Blob</option><option value="cat">Gato</option><option value="robot">Robot</option><option value="ghost">Fantasma</option><option value="custom">Imagen personalizada</option></select></label>
+  <label>Accesorio del compañero <select id="auraGearKind"><option value="auto">Propio del personaje</option><option value="none">Sin accesorio</option><option value="headphones">Audífonos</option><option value="cassette">Casete</option><option value="disc">Discman</option><option value="speakers">Parlantes</option></select></label>
+  <label>Intensidad de la reacción <input type="range" id="auraGearIntensity" min="0" max="150" step="10" value="100"></label>
   <label>Respuesta al sonido <select id="auraAudioSource"><option value="visual">Pulso visual automático</option><option value="tab">Audio de una pestaña</option><option value="mic">Micrófono</option></select></label>
   <button class="btn" type="button" id="auraAudioConnect">Conectar audio</button>
   <small id="auraAudioStatus" role="status"></small>
@@ -332,7 +347,7 @@ body.aura-oled.amb #mas .pet-spectrum{display:none!important}
 <main class="app">
   <section class="card">
     <div class="cover-stage"><div class="cover" id="cover"></div></div>
-    <div class="info"><h1 id="ti">Sin reproducción</h1><div class="art" id="ar">Abre Spotify y dale play</div></div>
+    <div class="info"><h1 id="ti">Sin reproducción</h1><div class="art" id="ar">Elegí una fuente de audio</div><button type="button" id="auraSource" aria-haspopup="dialog">Elegir fuente</button></div>
     <div class="prog"><div class="bar" id="bar"><b><i id="fill"></i></b></div><div class="tm"><span id="cur">0:00</span><span id="tot">0:00</span></div></div>
     <div class="ctl">
       <button id="prev" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zM20 6v12L9.5 12z"/></svg></button>
@@ -342,6 +357,21 @@ body.aura-oled.amb #mas .pet-spectrum{display:none!important}
   </section>
   <section class="lyr" id="lyr"></section>
 </main>
+<dialog id="auraSources" class="aura-sources" aria-labelledby="auraSourcesTitle">
+  <header><h2 id="auraSourcesTitle">Fuente de audio</h2><form method="dialog"><button class="btn" value="close">Cerrar</button></form></header>
+  <div class="row"><button class="btn" id="auraSourcesSpotify">Spotify</button><button class="btn" id="auraSourcesDemo">Demo</button></div>
+  <p id="auraSpotifyNotice" role="status"></p>
+  <button class="btn" id="auraFindDevices">Dispositivos de Spotify</button>
+  <ul id="auraSpotifyDevices"></ul>
+  <h3>Mi música</h3>
+  <p>La cola dura esta sesión. Tus archivos se reproducen en el dispositivo.</p>
+  <div class="row"><button class="btn p" id="auraOpenLocal">Agregar audio</button><button class="btn" id="auraLrcPick" disabled>Adjuntar letra .lrc</button><button class="btn" id="auraClearQueue" disabled>Vaciar cola</button></div>
+  <input id="auraLocalFiles" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.opus" multiple hidden>
+  <input id="auraLrcFile" type="file" accept=".lrc,text/plain" hidden>
+  <label>Repetición <select id="auraRepeat"><option value="off">Desactivada</option><option value="all">Toda la cola</option><option value="one">Una canción</option></select></label>
+  <label><input type="checkbox" id="auraShuffle"> Orden aleatorio</label>
+  <ol id="auraQueue"></ol>
+</dialog>
 <div class="modal" id="mod"><div class="mbox"><canvas id="cv"></canvas>
   <div class="row"><button class="btn seg on" data-f="s">Historia</button><button class="btn seg" data-f="q">Cuadrado</button></div>
   <div class="row"><button class="btn p" id="dl">Descargar</button><button class="btn" id="sh">Compartir</button><button class="btn" id="mc">Cerrar</button></div></div></div>
@@ -430,8 +460,9 @@ idb('get').then(b=>b&&setImg(b));applyBg();
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 async function login(){
   const v=b64(crypto.getRandomValues(new Uint8Array(48)));localStorage.v=v;
+  const state=b64(crypto.getRandomValues(new Uint8Array(24)));sessionStorage.setItem('auraSpotifyState',state);
   const c=b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));
-  location=`https://accounts.spotify.com/authorize?`+new URLSearchParams({client_id:S.cid,response_type:'code',redirect_uri:RU,scope:'user-read-currently-playing user-read-playback-state user-modify-playback-state',code_challenge_method:'S256',code_challenge:c});
+  location=`https://accounts.spotify.com/authorize?`+new URLSearchParams({client_id:S.cid,response_type:'code',redirect_uri:RU,state,scope:'user-read-currently-playing user-read-playback-state user-modify-playback-state',code_challenge_method:'S256',code_challenge:c});
 }
 async function tokenReq(body){
   const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:S.cid,...body})});
@@ -441,15 +472,22 @@ async function tokenReq(body){
   return j.access_token;
 }
 async function getTok(){
-  const code=new URLSearchParams(location.search).get('code');
-  if(code){history.replaceState({},'',RU);return tokenReq({grant_type:'authorization_code',code,redirect_uri:RU,code_verifier:localStorage.v})}
+  const query=new URLSearchParams(location.search),code=query.get('code');
+  if(code||query.has('error')){
+    const state=sessionStorage.getItem('auraSpotifyState');
+    sessionStorage.removeItem('auraSpotifyState');
+    history.replaceState({},'',RU);
+    if(!code||!state||state!==query.get('state'))return null;
+    const verifier=localStorage.v;
+    localStorage.removeItem('v');
+    return tokenReq({grant_type:'authorization_code',code,redirect_uri:RU,code_verifier:verifier});
+  }
   const t=JSON.parse(localStorage.tok||'null');if(!t)return null;
-  return Date.now()<t.e?t.a:tokenReq({grant_type:'refresh_token',refresh_token:t.r});
-}
-async function api(path,opt={}){
-  try{const t=await getTok();if(!t)return null;
-    const r=await fetch('https://api.spotify.com/v1'+path,{...opt,headers:{Authorization:'Bearer '+t}});
-    return r.status==200?r.json():null}catch{return null}
+  if(Date.now()<t.e)return t.a;
+  if(!t.r)return null;
+  if(!spotifyRefresh)spotifyRefresh=tokenReq({grant_type:'refresh_token',refresh_token:t.r})
+    .finally(()=>{spotifyRefresh=null});
+  return spotifyRefresh;
 }
 $('#out').onclick=()=>{localStorage.removeItem('tok');location.reload()};
 
@@ -494,20 +532,10 @@ function setTrack(t,cover){
   S.cover=cover||null;$('#cover').style.backgroundImage=cover?`url("${cover}")`:'linear-gradient(135deg,#6a5cff,#ff7ab8)';
   if(cover)accent(cover);resolve();
   S.lines=[];S.plain=false;drawLyrics('Buscando la letra…');
-  S.demo?demoLyrics():getLyrics(t);
+  if(S.demo)demoLyrics();else if(localActive())showLocalLyrics();else getLyrics(t);
 }
 function setPlay(p){const was=S.play;S.play=p;mood();vplay();if(was&&!p&&S.id){clearTimeout(S._sl);S._sl=setTimeout(()=>{if(!S.play)say(pick(PH.sleep),5000)},6000)}$('#ico').innerHTML=p?'<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>':'<path d="M8 5v14l11-7z"/>'}
-async function poll(){
-  if(S.demo||document.hidden)return;
-  const j=await api('/me/player/currently-playing');
-  if(S.demo)return;
-  if(j&&j.item&&j.currently_playing_type=='track'){
-    S.ctx=j.context&&['playlist','album'].includes(j.context.type)?j.context.uri:null;
-    setTrack(j.item,(j.item.album.images[0]||{}).url);
-    S.pos=j.progress_ms/1e3;S.t0=performance.now();setPlay(j.is_playing);
-  }
-}
-function now(){if(S.demo)return demoPlayer.currentTime;return S.play?Math.min(S.dur,S.pos+(performance.now()-S.t0)/1e3):S.pos}
+function now(){if(!spotifyActive())return demoPlayer.currentTime;return S.play?Math.min(S.dur,S.pos+(performance.now()-S.t0)/1e3):S.pos}
 function tick(){
   const p=now();
   $('#fill').style.width=(p/S.dur*100)+'%';$('#cur').textContent=fmt(p);
@@ -522,15 +550,20 @@ function tick(){
 
 /* ---------- controles ---------- */
 function seek(s){
+  if(!Number.isFinite(s))return;
+  if(!spotifyActive()&&localActive()&&!Number.isFinite(demoPlayer.duration)){S.localSeek=Math.max(0,s);return}
   s=Math.max(0,Math.min(S.dur,s));
-  if(S.demo){demoPlayer.currentTime=s;return}
-  S.pos=s;S.t0=performance.now();
-  if(!S.demo)api('/me/player/seek?position_ms='+Math.round(s*1e3),{method:'PUT'});
+  if(!spotifyActive()){demoPlayer.currentTime=s;return}
+  if(S.id)spotifyCommand('/me/player/seek?position_ms='+Math.round(s*1e3));
 }
 $('#bar').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();seek((e.clientX-r.left)/r.width*S.dur)};
-$('#pp').onclick=()=>{if(S.demo){if(demoPlayer.paused)playDemo();else demoPlayer.pause();return}const p=now();S.pos=p;S.t0=performance.now();setPlay(!S.play);if(!S.demo)api('/me/player/'+(S.play?'play':'pause'),{method:'PUT'})};
-$('#next').onclick=async()=>{if(S.demo){seek(now()+5);return}await api('/me/player/next',{method:'POST'});setTimeout(poll,500)};
-$('#prev').onclick=async()=>{if(S.demo){seek(now()-5);return}await api('/me/player/previous',{method:'POST'});setTimeout(poll,500)};
+$('#pp').onclick=()=>{
+  if(!spotifyActive()){if(demoPlayer.paused)playDemo();else demoPlayer.pause();return}
+  if(spotifyReady)spotifyCommand('/me/player/'+(S.play?'pause':'play'));
+  else openSpotify();
+};
+$('#next').onclick=()=>{if(S.demo)seek(now()+5);else if(localActive())stepQueue(1);else if(spotifyReady)spotifyCommand('/me/player/next','POST')};
+$('#prev').onclick=()=>{if(S.demo)seek(now()-5);else if(localActive())stepQueue(-1);else if(spotifyReady)spotifyCommand('/me/player/previous','POST')};
 
 /* ---------- tarjetas para compartir ---------- */
 let tt,fc='s';
@@ -836,7 +869,7 @@ function prepareDemoAnalysis(){
   }catch{}
 }
 function demoSpectrum(){
-  return S.demo&&!demoPlayer.paused&&demoContext?.state==='running'&&demoAnalyser?
+  return !spotifyActive()&&!demoPlayer.paused&&demoContext?.state==='running'&&demoAnalyser?
     {analyser:demoAnalyser,bins:demoBins,context:demoContext}:null;
 }
 function demoLyrics(){
@@ -847,26 +880,20 @@ function playDemo(){
   prepareDemoAnalysis();
   demoPlayer.play().catch(error=>{
     if(error.name==='AbortError')return;
-    toast('No se pudo reproducir la demo. Tocá reproducir para reintentar.');
+    toast(localActive()?'No se pudo reproducir este archivo. Probá con otro de la cola.':'No se pudo reproducir la demo. Tocá reproducir para reintentar.');
   });
 }
 function demo(){
   if(!S.demo){
-    S.demo=true;
-    document.dispatchEvent(new Event('aura-demo-start'));
-    if(S.play)setPlay(false);
+    setSource('demo');demoPlayer.src='./demo.wav';demoPlayer.loop=true;
     setTrack({id:'demo',name:'Horas de neón',artists:[{name:'Aura · Demo instrumental'}],album:{name:'Vista previa',images:[]},duration_ms:16000});
-    $('#prev').setAttribute('aria-label','Retroceder 5 segundos');
-    $('#next').setAttribute('aria-label','Avanzar 5 segundos');
-    $('#auraDemoAction').textContent='Salir de la demo';
   }
-  $('#sheet').classList.remove('open');
-  playDemo();
+  $('#sheet').classList.remove('open');playDemo();
 }
-demoPlayer.addEventListener('playing',()=>{if(S.demo)setPlay(true)});
-demoPlayer.addEventListener('pause',()=>{if(S.demo)setPlay(false)});
-demoPlayer.addEventListener('error',()=>{if(S.demo)setPlay(false)});
-$('#auraDemoAction').onclick=()=>{if(S.demo)location.reload();else demo()};
+demoPlayer.addEventListener('playing',()=>{if(!spotifyActive())setPlay(true)});
+demoPlayer.addEventListener('pause',()=>{if(!spotifyActive()&&demoPlayer.paused)setPlay(false)});
+demoPlayer.addEventListener('error',()=>{if(!spotifyActive())setPlay(false)});
+$('#auraDemoAction').onclick=()=>{if(S.demo)openSpotify();else demo()};
 $('#auraCompact').checked=P.compact===true;
 function applyCompact(){
   P.compact=$('#auraCompact').checked;
@@ -874,28 +901,293 @@ function applyCompact(){
 }
 applyCompact();
 $('#auraCompact').onchange=()=>{applyCompact();save()};
+const localQueue=[];
+let localIndex=-1, localObjectURL=null, shuffled=[], historyQueue=[];
+const playbackSource=$('#auraSource');
+const sourceDialog=$('#auraSources');
+const localActive=()=>S.source==='local';
+const spotifyActive=()=>!S.source||S.source==='spotify';
+function setSource(source){
+  if(S.source===source)return;
+  spotifyPollRevision++;
+  S.source=source;S.demo=source==='demo';
+  demoPlayer.pause();
+  if(source==='spotify'){demoPlayer.removeAttribute('src');demoPlayer.load()}
+  if(localObjectURL){URL.revokeObjectURL(localObjectURL);localObjectURL=null}
+  if(!spotifyActive())document.dispatchEvent(new Event('aura-demo-start'));
+  setPlay(false);
+  S.id=null;S.tr=null;S.ctx=null;S.pos=0;S.dur=1;S.lines=[];S.cover=null;
+  $('#ti').textContent='Sin reproducción';$('#ar').textContent='Elegí una fuente de audio';
+  $('#tot').textContent='0:00';$('#npt').textContent='';$('#npa').textContent='';
+  $('#cover').style.backgroundImage=$('#npc').style.backgroundImage='';
+  resolve();
+  playbackSource.textContent={local:'Mi música',demo:'Demo',spotify:'Spotify'}[source];
+  $('#prev').setAttribute('aria-label',source==='demo'?'Retroceder 5 segundos':'Anterior');
+  $('#next').setAttribute('aria-label',source==='demo'?'Avanzar 5 segundos':'Siguiente');
+  $('#auraDemoAction').textContent=source==='demo'?'Salir de la demo':'Probar demo con sonido';
+}
+function parseLocalLyrics(text){
+  const offset=Number(text.match(/^\[offset:\s*([+-]?\d+)\s*\]/im)?.[1]||0)/1000;
+  const lines=[];
+  for(const line of text.split(/\r?\n/)){
+    const stamps=[...line.matchAll(/\[(\d+):([0-5]?\d)(?:[.:](\d{1,3}))?\]/g)];
+    if(!stamps.length)continue;
+    const last=stamps[stamps.length-1];
+    const words=line.slice(last.index+last[0].length).trim()||'♪';
+    for(const [,min,sec,frac] of stamps){
+      lines.push({t:Math.max(0,60*Number(min)+Number(sec)+Number('0.'+(frac||'0'))+offset),x:words});
+    }
+  }
+  return lines.sort((a,b)=>a.t-b.t);
+}
+function showLocalLyrics(){
+  S.plain=false;S.lines=localQueue[localIndex]?.lyrics||[];
+  drawLyrics(S.lines.length?null:'Agregá un archivo .lrc desde Mi música para ver letras sincronizadas.');
+}
+function renderQueue(){
+  const list=$('#auraQueue');list.replaceChildren();
+  localQueue.forEach((track,index)=>{
+    const button=document.createElement('button');
+    button.type='button';button.className='btn';
+    button.textContent=track.name+(track.lyrics?.length?' · Letra':'');
+    if(localActive()&&index===localIndex)button.setAttribute('aria-current','true');
+    button.onclick=()=>{if(localIndex>=0&&index!==localIndex)historyQueue.push(localIndex);playLocal(index)};
+    const item=document.createElement('li');item.append(button);list.append(item);
+  });
+  $('#auraLrcPick').disabled=!localActive()||localIndex<0;
+  $('#auraClearQueue').disabled=!localQueue.length;
+}
+function playLocal(index){
+  const track=localQueue[index];
+  if(!track)return;
+  const switching=!localActive();
+  setSource('local');
+  if(switching||index!==localIndex||!localObjectURL){
+    demoPlayer.pause();
+    if(localObjectURL)URL.revokeObjectURL(localObjectURL);
+    localIndex=index;localObjectURL=URL.createObjectURL(track.file);
+    demoPlayer.loop=$('#auraRepeat').value==='one';
+    demoPlayer.src=localObjectURL;
+    setPlay(false);
+    setTrack({id:track.id,name:track.name,artists:[{name:'Archivo local'}],album:{name:'Mi música',images:[]},duration_ms:1000});
+    S.localSeek=null;
+  }
+  shuffled=shuffled.filter(i=>i!==index);
+  renderQueue();playDemo();
+}
+function stepQueue(direction,ended=false){
+  if(!localActive()||localIndex<0)return;
+  const repeat=$('#auraRepeat').value,random=$('#auraShuffle').checked;
+  let index;
+  if(direction<0&&random&&historyQueue.length){
+    index=historyQueue.pop();
+    if(!shuffled.includes(localIndex))shuffled.unshift(localIndex);
+  }else if(direction>0&&random){
+    if(!shuffled.length&&repeat==='all'){
+      shuffled=localQueue.map((_,i)=>i).filter(i=>i!==localIndex);
+      for(let i=shuffled.length-1;i>0;i--){
+        const j=Math.floor(Math.random()*(i+1));
+        [shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];
+      }
+      if(!shuffled.length)shuffled.push(localIndex);
+    }
+    index=shuffled.shift();
+  }else if(!random){
+    index=localIndex+direction;
+    if(repeat==='all')index=(index+localQueue.length)%localQueue.length;
+  }
+  if(!Number.isInteger(index)||!localQueue[index]){
+    if(ended)setPlay(false);
+    else if(direction<0)seek(0);
+    return;
+  }
+  if(direction>0&&index!==localIndex)historyQueue.push(localIndex);
+  if(index===localIndex)seek(0);
+  playLocal(index);
+}
+function updateShuffle(){
+  shuffled=$('#auraShuffle').checked?localQueue.map((_,i)=>i).filter(i=>i!==localIndex):[];
+  for(let i=shuffled.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];
+  }
+}
+playbackSource.onclick=()=>{renderQueue();sourceDialog.showModal()};
+$('#auraOpenLocal').onclick=()=>$('#auraLocalFiles').click();
+$('#auraLocalFiles').onchange=event=>{
+  const before=localQueue.length;
+  const files=[...event.target.files];
+  for(const file of files){
+    if(!file.type.startsWith('audio/')&&!/\.(mp3|wav|m4a|aac|ogg|oga|flac|opus|webm)$/i.test(file.name))continue;
+    const id='local:'+encodeURIComponent([file.name,file.size,file.lastModified].join(':'));
+    if(localQueue.some(track=>track.id===id))continue;
+    localQueue.push({file,name:file.name.replace(/\.[^.]+$/,'')||file.name,id,lyrics:[]});
+  }
+  event.target.value='';
+  if(!files.length)return;
+  if(localQueue.length===before){toast('No se agregaron archivos nuevos compatibles.');return}
+  if(!before)playLocal(0);
+  updateShuffle();renderQueue();
+  if(!sourceDialog.open)sourceDialog.showModal();
+};
+$('#auraShuffle').onchange=updateShuffle;
+$('#auraRepeat').onchange=()=>{if(localActive())demoPlayer.loop=$('#auraRepeat').value==='one'};
+$('#auraLrcPick').onclick=()=>$('#auraLrcFile').click();
+$('#auraLrcFile').onchange=async event=>{
+  const file=event.target.files[0],track=localQueue[localIndex];
+  event.target.value='';
+  if(!file||!track)return;
+  if(file.size>500000){toast('El archivo de letra supera el tamaño permitido.');return}
+  let lyrics;
+  try{lyrics=parseLocalLyrics(await file.text())}catch{toast('No se pudo abrir la letra.');return}
+  if(!lyrics.length){toast('El archivo .lrc no contiene tiempos válidos.');return}
+  track.lyrics=lyrics;
+  if(localActive()&&localQueue[localIndex]===track)showLocalLyrics();
+  renderQueue();toast('Letra sincronizada agregada.');
+};
+$('#auraClearQueue').onclick=()=>{
+  localQueue.length=historyQueue.length=shuffled.length=0;localIndex=-1;
+  if(localActive())openSpotify();
+  renderQueue();
+};
+demoPlayer.addEventListener('loadedmetadata',()=>{
+  if(!localActive()||demoPlayer.currentSrc!==localObjectURL||!Number.isFinite(demoPlayer.duration))return;
+  S.dur=demoPlayer.duration;$('#tot').textContent=fmt(S.dur);
+  if(Number.isFinite(S.localSeek)){seek(S.localSeek);S.localSeek=null}
+});
+demoPlayer.addEventListener('ended',()=>{if(localActive())stepQueue(1,true)});
+$('#auraSourcesDemo').onclick=()=>{sourceDialog.close();demo()};
+$('#auraSourcesSpotify').onclick=()=>{sourceDialog.close();openSpotify()};
+async function openSpotify(){
+  setSource('spotify');
+  renderQueue();
+  const token=S.cid?await getTok().catch(()=>null):null;
+  if(!spotifyActive())return;
+  spotifyReady=!!token;
+  if(!token){
+    spotifyMessage('Conectá tu cuenta para usar Spotify.');
+    hero();return;
+  }
+  $('#out').hidden=false;$('#lnk').hidden=false;
+  if(!S.id)drawLyrics('Esperando reproducción de Spotify…');
+  poll();
+}
+let spotifyPollRevision=0,spotifyPolling=false,spotifyCommandBusy=false,spotifyReady=false;
+let spotifyRefresh=null,spotifyRetryAt=0;
+const spotifyNotice=()=>$('#auraSpotifyNotice');
+function spotifyMessage(text){
+  const e=spotifyNotice();
+  if(e.textContent!==text)e.textContent=text;
+}
+async function spotifyResponse(path,opt={}){
+  if(Date.now()<spotifyRetryAt)return {status:429};
+  try{
+    const token=await getTok();
+    if(!token)return {status:401};
+    if(!spotifyActive())return {status:0};
+    const headers={...opt.headers,Authorization:'Bearer '+token};
+    const response=await fetch('https://api.spotify.com/v1'+path,{...opt,headers});
+    if(response.status===401)localStorage.removeItem('tok');
+    if(response.status===429){
+      const seconds=Number(response.headers.get('Retry-After'));
+      spotifyRetryAt=Date.now()+1000*(seconds>0?seconds:30);
+    }
+    return {status:response.status,data:response.status===200?await response.json():null};
+  }catch{return {status:0}}
+}
+function explainSpotify(status){
+  if(status===401)return 'Volvé a conectar Spotify para recuperar la sesión.';
+  if(status===403)return 'Spotify rechazó el control. Revisá Premium, el acceso de la cuenta y el dispositivo.';
+  if(status===404)return 'Abrí Spotify en el dispositivo donde querés reproducir.';
+  if(status===429)return 'Spotify limitó las solicitudes. Probá de nuevo en un momento.';
+  return 'No pudimos comunicarnos con Spotify.';
+}
+async function spotifyCommand(path,method='PUT',body){
+  if(!spotifyActive()||spotifyCommandBusy)return false;
+  spotifyCommandBusy=true;spotifyPollRevision++;
+  try{
+    const result=await spotifyResponse(path,{method,...(body?{
+      body:JSON.stringify(body),headers:{'Content-Type':'application/json'}
+    }:{})});
+    if(!spotifyActive())return false;
+    if(result.status<200||result.status>=300){
+      spotifyMessage(explainSpotify(result.status));toast(explainSpotify(result.status));
+      return false;
+    }
+    spotifyMessage('');
+    return true;
+  }finally{
+    spotifyCommandBusy=false;
+    if(spotifyActive())setTimeout(poll,350);
+  }
+}
+async function poll(){
+  if(!spotifyReady||!spotifyActive()||document.hidden||spotifyPolling||spotifyCommandBusy)return;
+  const revision=++spotifyPollRevision;
+  spotifyPolling=true;
+  try{
+    const result=await spotifyResponse('/me/player');
+    if(!spotifyActive()||revision!==spotifyPollRevision)return;
+    if(result.status===204){
+      setPlay(false);spotifyMessage('Abrí Spotify y elegí un dispositivo para empezar.');
+      if(!S.id)drawLyrics('Esperando reproducción de Spotify…');
+      return;
+    }
+    if(result.status!==200){setPlay(false);spotifyMessage(explainSpotify(result.status));return}
+    const j=result.data;
+    spotifyMessage(j?.device?.name?'Spotify Connect · '+j.device.name:'Spotify conectado');
+    if(!j?.item||j.currently_playing_type!=='track'){
+      setPlay(false);return;
+    }
+    S.ctx=j.context&&['playlist','album'].includes(j.context.type)?j.context.uri:null;
+    setTrack(j.item,j.item.album?.images?.[0]?.url);
+    S.pos=(j.progress_ms||0)/1000;S.t0=performance.now();setPlay(!!j.is_playing);
+  }finally{spotifyPolling=false}
+}
+const devicesList=$('#auraSpotifyDevices');
+$('#auraFindDevices').onclick=async()=>{
+  if(!spotifyActive()){spotifyMessage('Elegí Spotify para ver sus dispositivos.');return}
+  if(!spotifyReady){sourceDialog.close();openSpotify();return}
+  const result=await spotifyResponse('/me/player/devices');
+  if(!spotifyActive())return;
+  devicesList.replaceChildren();
+  if(result.status!==200){spotifyMessage(explainSpotify(result.status));return}
+  const devices=(result.data?.devices||[]).filter(d=>d.id&&!d.is_restricted);
+  if(!devices.length){spotifyMessage('No hay dispositivos disponibles. Abrí Spotify en uno de ellos.');return}
+  for(const device of devices){
+    const button=document.createElement('button');
+    button.type='button';button.className='btn';
+    button.textContent=device.name+(device.is_active?' · Activo':'');
+    button.disabled=!!device.is_active;
+    button.onclick=async()=>{
+      if(await spotifyCommand('/me/player','PUT',{device_ids:[device.id],play:false})){
+        devicesList.replaceChildren();
+        spotifyMessage('Dispositivo seleccionado · '+device.name);
+      }
+    };
+    const item=document.createElement('li');item.append(button);devicesList.append(item);
+  }
+};
 /* ---------- pantalla de inicio ---------- */
 function hero(){
   $('#lyr').innerHTML=`<div class="hero"><h2>Tu música,<br>tu escena.</h2>
   <p>Conecta tu cuenta de Spotify para ver la letra sincronizada sobre el fondo que elijas.</p>
-  <div class="row"><button class="btn p" id="go">Conectar con Spotify</button><button class="btn" id="dm">Ver demo con sonido</button></div>
+  <div class="row"><button class="btn p" id="go">Conectar con Spotify</button><button class="btn" id="dm">Ver demo con sonido</button><button class="btn" id="auraHeroLocal">Mi música</button></div>
   <p class="hint">Si Spotify te muestra un error de acceso, pide a quien te compartió Aura que agregue tu correo en su panel de desarrolladores.</p>
-  <details${S.cid?'':' open'}><summary>Configuración avanzada</summary><p>Usa tu propio Client ID de Spotify y registra esta dirección como Redirect URI: <code>${RU}</code></p>
-  <div class="row"><input class="in" id="cid" placeholder="Client ID de Spotify" value="${S.cid}" autocomplete="off"></div></details></div>`;
+  <details${S.cid?'':' open'}><summary>Configuración avanzada</summary><p>Usa tu propio Client ID de Spotify y registra esta dirección como Redirect URI: <code id="auraRedirect"></code></p>
+  <div class="row"><input class="in" id="cid" placeholder="Client ID de Spotify" autocomplete="off"></div></details></div>`;
+  $('#auraRedirect').textContent=RU;
+  $('#cid').value=S.cid;
   $('#dm').onclick=demo;
+  $('#auraHeroLocal').onclick=()=>playbackSource.click();
   $('#go').onclick=()=>{const v=$('#cid').value.trim();if(v)S.cid=v;if(!S.cid){$('.hero details').open=true;return $('#cid').focus()}localStorage.cid=S.cid;login()};
 }
 
 /* ---------- inicio ---------- */
-(async()=>{
-  requestAnimationFrame(tick);
-  if(navigator.onLine&&S.cid&&(localStorage.tok||location.search.includes('code='))){
-    const t=await getTok().catch(()=>null);
-    if(S.demo)return;
-    if(t){$('#out').hidden=false;$('#lnk').hidden=false;$('#lyr').innerHTML='<div class="empty">Reproduce algo en Spotify y aparecerá aquí.</div>';poll();setInterval(poll,6000);return}
-  }
-  hero();
-})();
+requestAnimationFrame(tick);
+setInterval(poll,6000);
+if(navigator.onLine&&S.cid&&(localStorage.tok||/[?&](?:code|error)=/.test(location.search)))openSpotify();
+else hero();
 
 /* ---------- Aura Intelligent Companions ---------- */
 (()=>{
@@ -1036,7 +1328,7 @@ function hero(){
   let activityAt=elapsed(),sample=null;
   function resetSample(){sample=null}
   function favorite(p){
-    return !S.demo&&privacy.music&&(S.tr?.artists||[]).some(a=>(p.artists?.[a.id]?.seconds||0)>=30);
+    return spotifyActive()&&privacy.music&&(S.tr?.artists||[]).some(a=>(p.artists?.[a.id]?.seconds||0)>=30);
   }
   function getMood(p){
     const state=recent.get(p.id);
@@ -1123,7 +1415,7 @@ function hero(){
     activityAt=time;
     if(!same){speak('track');syncUI();return}
     const wall=(time-previous.time)/1000,advance=position-previous.position;
-    if(privacy.music&&!S.demo&&wall<=8&&advance>0&&advance<=wall+2){
+    if(privacy.music&&spotifyActive()&&wall<=8&&advance>0&&advance<=wall+2){
       const p=getProfile(id);
       const artists=new Map(Object.entries(p.artists||{}));
       for(const artist of S.tr?.artists||[]){
@@ -1177,6 +1469,28 @@ const host=document.querySelector('#mas'), choice=document.querySelector('#aura3
 let T,renderer,scene,camera,model,key,detail,badImage,renderSize,renderRatio;
 let loading=false,failed=false,last=0;
 const speakers=[],equalizer=[],gearMotion=[];
+const gearPet=document.querySelector('#auraGearPet');
+const gearKind=document.querySelector('#auraGearKind');
+const gearIntensity=document.querySelector('#auraGearIntensity');
+const gearFor=id=>P.gear?.[id]||{};
+function gearPrefsUI(){
+  const config=gearFor(gearPet.value);
+  gearKind.value=config.kind||'auto';
+  gearKind.disabled=gearPet.value==='custom';
+  gearIntensity.value=config.intensity??100;
+}
+function saveGear(){
+  const id=gearPet.value;
+  P.gear={...P.gear,[id]:{kind:gearKind.value,intensity:Number(gearIntensity.value)}};
+  save();
+  if(model&&key===id){fallback();disposeModel()}
+}
+gearPet.onchange=gearPrefsUI;
+gearKind.onchange=saveGear;
+gearIntensity.onchange=saveGear;
+gearPrefsUI();
+const renderBands=new Float32Array(6);
+
 const gearOption=document.querySelector('#auraMusicGear');
 const spectrum=[...host.querySelectorAll('.pet-spectrum i')];
 gearOption.checked=localStorage.getItem('auraMusicGear')!=='off';
@@ -1324,7 +1638,10 @@ if(id==='cat'){for(const x of [-.55,.55]){part(new T.ConeGeometry(.34,.7,24),c,x
 for(const x of [-.29,.29]){ball(id==='robot'?0x67faff:0xffffff,x,.27,.61,.19,.23,.12,id==='robot');if(id!=='robot')ball(0x171526,x,.25,.71,.085,.13,.05);}
 ball(id==='cat'?0xff91b5:0x252138,0,-.1,.66,.11,.055,.055);
 for(const x of [-1,1]){ball(c,x*.83,-.14,0,.19,.34,.21);if(id!=='ghost')ball(c,x*.42,-.72,.16,.29,.16,.31);else ball(c,x*.48,-.68,0,.34,.35,.4);}
-if(gearOption.checked&&id==='robot'){
+const defaultGear={blob:'headphones',cat:'cassette',ghost:'disc',robot:'speakers'};
+const configured=gearFor(id).kind;
+const gear=gearOption.checked?(configured&&configured!=='auto'?configured:defaultGear[id]):'none';
+if(gear==='speakers'){
   for(const x of [-.96,.96]){
     part(new T.BoxGeometry(.44,.68,.47),0x151d33,x,-.03,.15);
     part(new T.TorusGeometry(.16,.034,12,24),0xa996fa,x,-.04,.42);
@@ -1337,8 +1654,8 @@ if(gearOption.checked&&id==='robot'){
     equalizer.push(bar);
   }
 }
-if(gearOption.checked){
-if(id==='blob'){
+if(gear!=='none'){
+if(gear==='headphones'){
   // Headband across the upper silhouette, with side cups driven by bass.
   const ring=part(new T.TorusGeometry(.78,.052,10,26,Math.PI),0x182038,0,.25,.17);
   ring.scale.y=.9;
@@ -1351,7 +1668,7 @@ if(id==='blob'){
     });
   }
 }
-if(id==='cat'){
+if(gear==='cassette'){
   // A portable cassette player, held against the lower body.
   const x=.55,y=-.49,z=.69;
   part(new T.BoxGeometry(.67,.38,.19),0x4d365b,x,y,z);
@@ -1366,7 +1683,7 @@ if(id==='cat'){
   const led=ball(0xff78b5,x+.23,y+.12,z+.113,.042,.035,.026,true);
   gearMotion.push(({high})=>{led.material.emissiveIntensity=.22+high*3});
 }
-if(id==='ghost'){
+if(gear==='disc'){
   // A translucent-looking portable CD player with a spinning visible disc.
   const x=-.53,y=-.49,z=.66;
   part(new T.CylinderGeometry(.33,.36,.14,30),0x38446b,x,y,z).rotation.x=Math.PI/2;
@@ -1394,9 +1711,13 @@ function tick(t){
   if(t-last<(low?33:16))return;
   last=t;
   const a=t/1000;
-  const levels=readBands(a,playing,reduced);
+  const currentGear=gearFor(host.dataset.petView==='image'?'custom':document.querySelector('#chs').value);
+  const strength=(currentGear.intensity??100)/100;
+  const raw=readBands(a,playing,reduced);
+  for(let i=0;i<raw.length;i++)renderBands[i]=Math.min(1,raw[i]*strength);
+  const levels=renderBands;
   const active=playing||levels.some(level=>level>.08);
-  host.dataset.spectrum=gearOption.checked&&active&&!reduced?'on':'off';
+  host.dataset.spectrum=gearOption.checked&&currentGear.kind!=='none'&&strength>0&&active&&!reduced?'on':'off';
   if(host.dataset.spectrum==='on'&&!host.classList.contains('aura-real3d')){
     spectrum.forEach((bar,index)=>bar.style.transform='scaleY('+(.16+levels[index]*.84)+')');
   }
@@ -1434,7 +1755,7 @@ function tick(t){
   model.position.y=reduced?0:Math.sin(a*2)*.038+bass*.11;
   model.scale.y=1+bass*.085;
   model.scale.x=1+mids*.055;
-  if(!isImage&&id==='robot'){
+  if(!isImage&&speakers.length){
     for(const speaker of speakers){
       speaker.position.z=.43+bass*.18;
       speaker.scale.set(1+bass*.30,1+bass*.30,1);
