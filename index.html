@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Aura 4.6.1 · Connect</title>
+<title>Aura 4.6.2 · Connect</title>
 <meta name="theme-color" content="#100c19">
 <meta name="apple-mobile-web-app-title" content="Aura">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -270,7 +270,7 @@ body.aura-oled.amb #mas .pet-spectrum{display:none!important}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;800&family=Space+Grotesk:wght@400;600;700&display=swap">
 </head>
-<body data-aura-version="4.6.1"><div class="aura-brand"><span class="aura-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Aura</span></div>
+<body data-aura-version="4.6.2"><div class="aura-brand"><span class="aura-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Aura</span></div>
 <div class="bg" id="bg"></div><video id="bgv" muted loop playsinline autoplay></video><div class="veil"></div><div class="grain"></div>
 
 <button class="gear" id="gear" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
@@ -299,6 +299,8 @@ body.aura-oled.amb #mas .pet-spectrum{display:none!important}
   <label>Desenfoque <input type="range" id="blur" min="0" max="44" step="1"></label>
   <label>Oscuridad <input type="range" id="dim" min="0" max="90" step="1"></label>
   <label>Traducir letras a <select id="tl"><option value="">Desactivada</option><option value="es">Español</option><option value="en">English</option><option value="pt">Português</option><option value="fr">Français</option><option value="it">Italiano</option><option value="de">Deutsch</option></select></label>
+  <label>Idioma de la letra <select id="lyricSource"><option value="auto">Detectar si está disponible (inglés por defecto)</option><option value="en">Inglés</option><option value="es">Español</option><option value="pt">Portugués</option><option value="fr">Francés</option><option value="it">Italiano</option><option value="de">Alemán</option></select></label>
+  <small id="translationNote" role="status"></small><button type="button" class="btn" id="retryTranslation" hidden>Reintentar traducción</button>
   </div></details>
   <details class="aura-settings-group"><summary>Mascota, accesorios y sonido</summary><div class="aura-settings-items">
   <label>Qué mascota mostrar <select id="petMode"><option value="scene">Según la escena</option><option value="character">Siempre mi personaje</option><option value="image">Siempre mi imagen</option></select></label>
@@ -673,42 +675,93 @@ $('#clkOn').checked=P.clock!==false;$('#clkOn').onchange=e=>{P.clock=e.target.ch
 clock();setInterval(clock,15000);
 
 /* ---------- traducción ---------- */
-async function nativeTr(tx,tl){
-  try{
-    if(!('Translator' in self))return null;
-    let src='en';
-    if('LanguageDetector' in self){const d=await LanguageDetector.create();const q=await d.detect(tx.join(' ').slice(0,400));src=(q[0]&&q[0].detectedLanguage)||'en'}
-    if(src.slice(0,2)==tl)return tx;
-    const t=await Translator.create({sourceLanguage:src,targetLanguage:tl}),o=[];
-    for(const x of tx)o.push(x=='♪'?x:await t.translate(x));
-    return o;
-  }catch{return null}
-}
-async function webTr(tx,tl){
-  try{
-    const o=new Array(tx.length);let i=0;
-    const w=async()=>{while(i<tx.length){const k=i++,x=tx[k];if(x=='♪'||!x.trim()){o[k]=x;continue}
-      const r=await fetch('https://api.mymemory.translated.net/get?'+new URLSearchParams({q:x,langpair:'Autodetect|'+tl}));
-      const j=await r.json();if(j.responseStatus!=200)throw 0;o[k]=j.responseData.translatedText}};
-    await Promise.all([w(),w(),w(),w()]);return o;
-  }catch{return null}
-}
+let translationRun=0,translationRequest;
 async function translate(){
-  const id=S.id,tl=P.tl;document.querySelectorAll('.tr').forEach(e=>e.remove());
-  if(!tl||!S.lines.length)return;
-  const key='tl:'+id+':'+tl;let out=null;
-  try{out=JSON.parse(localStorage[key]||'null')}catch{}
-  if(!out){
-    const tx=S.lines.map(l=>l.x);
-    out=await nativeTr(tx,tl)||await webTr(tx,tl);
-    if(!out)return toast('No se pudo traducir ahora');
-    try{localStorage[key]=JSON.stringify(out)}catch{}
+  const run=++translationRun;
+  translationRequest?.abort();
+  const request=new AbortController();
+  translationRequest=request;
+  const lines=S.lines, target=P.tl, id=S.id, note=$('#translationNote');
+  const current=()=>run===translationRun&&lines===S.lines&&id===S.id&&P.tl===target;
+  const status=text=>{if(current())note.textContent=text};
+  document.querySelectorAll('#lyr .tr').forEach(el=>el.remove());
+  $('#retryTranslation').hidden=true;
+  if(!target||!lines.length){status(target?'Esperando la letra.':'Traducción desactivada en este dispositivo.');return}
+  const words=[...new Set(lines.map(line=>line.x).filter(x=>x.trim()&&x!=='♪'))];
+  let source=P.lyricSource||'auto',detector,translator;
+  const table=new Map();
+  function render(){
+    if(!current())return;
+    [...$('#lyr').children].forEach((el,i)=>{
+      const original=lines[i]?.x,text=table.get(original);
+      if(!text||text===original||el.querySelector('.tr'))return;
+      const translated=document.createElement('div');
+      translated.className='tr';translated.textContent=text;el.appendChild(translated);
+    });
+    S.idx=-2;
   }
-  if(S.id!==id||P.tl!==tl)return;
-  [...$('#lyr').children].forEach((el,i)=>{const o=out[i];if(o&&S.lines[i]&&o!=S.lines[i].x&&S.lines[i].x!='♪'){const d=document.createElement('div');d.className='tr';d.textContent=o;el.appendChild(d)}});
-  S.idx=-2;
+  try{
+    status('Preparando traducción…');
+    if(source==='auto'){
+      source='en';
+      if(self.LanguageDetector){
+        try{
+          detector=await LanguageDetector.create();
+          const result=await detector.detect(words.join(' ').slice(0,450));
+          if(result[0]?.confidence>=.65)source=result[0].detectedLanguage.split('-')[0];
+        }catch{}
+      }
+    }
+    if(!current())return;
+    if(source===target){status('El idioma de origen coincide con el de traducción.');return}
+    const key='auraLyricsV2:'+JSON.stringify([id,source,target]);
+    try{
+      const cached=new Map(JSON.parse(localStorage.getItem(key)||'[]'));
+      words.forEach(x=>{if(typeof cached.get(x)==='string'&&cached.get(x))table.set(x,cached.get(x))});
+    }catch{}
+    render();
+    if(table.size<words.length&&self.Translator){
+      try{translator=await Translator.create({sourceLanguage:source,targetLanguage:target})}catch{}
+    }
+    if(!current())return;
+    let quota=false;
+    for(const word of words){
+      if(!current())return;
+      if(table.has(word))continue;
+      let text;
+      if(translator){try{text=await translator.translate(word)}catch{}}
+      if(!current())return;
+      if(!text&&!quota&&navigator.onLine){
+        if(new TextEncoder().encode(word).length>500)continue;
+        const url='https://api.mymemory.translated.net/get?'+new URLSearchParams({q:word,langpair:source+'|'+target});
+        try{
+          const response=await fetch(url,{signal:request.signal});
+          if(response.status===429){quota=true;continue}
+          if(!response.ok)break;
+          const json=await response.json();
+          if(json.quotaFinished||Number(json.responseStatus)===429){quota=true;continue}
+          if(Number(json.responseStatus)===200)text=json.responseData?.translatedText;
+        }catch{break}
+      }
+      if(!current())return;
+      if(typeof text==='string'&&text.trim()){
+        table.set(word,text);render();
+        try{localStorage.setItem(key,JSON.stringify([...table]))}catch{}
+      }
+    }
+    if(!current())return;
+    const missing=words.length-table.size;
+    status(!missing?'Traducción lista.':!navigator.onLine?'Sin conexión. Se muestran las traducciones guardadas.':
+      quota?'El servicio alcanzó su límite. Podés reintentar más tarde.':'Traducción incompleta. Revisá el idioma de origen o reintentá.');
+    $('#retryTranslation').hidden=!missing;
+  }finally{translator?.destroy?.();detector?.destroy?.()}
 }
-$('#tl').value=P.tl||'';$('#tl').onchange=e=>{P.tl=e.target.value;save();translate()};
+$('#tl').value=P.tl||'';
+$('#lyricSource').value=P.lyricSource||'auto';
+$('#tl').onchange=e=>{P.tl=e.target.value;save();translate()};
+$('#lyricSource').onchange=e=>{P.lyricSource=e.target.value;save();translate()};
+$('#retryTranslation').onclick=translate;
+$('#translationNote').textContent=P.tl?'Esperando la letra.':'Traducción desactivada en este dispositivo.';
 
 /* ---------- mascota ---------- */
 const mas=$('#mas'),GS=['g-wave','g-spin','g-jump','g-shrug'];
