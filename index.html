@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Aura 4.6 · Connect</title>
+<title>Aura 4.6.1 · Connect</title>
 <meta name="theme-color" content="#100c19">
 <meta name="apple-mobile-web-app-title" content="Aura">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -270,7 +270,7 @@ body.aura-oled.amb #mas .pet-spectrum{display:none!important}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;800&family=Space+Grotesk:wght@400;600;700&display=swap">
 </head>
-<body data-aura-version="4.6.0"><div class="aura-brand"><span class="aura-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Aura</span></div>
+<body data-aura-version="4.6.1"><div class="aura-brand"><span class="aura-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Aura</span></div>
 <div class="bg" id="bg"></div><video id="bgv" muted loop playsinline autoplay></video><div class="veil"></div><div class="grain"></div>
 
 <button class="gear" id="gear" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
@@ -373,7 +373,7 @@ body.aura-oled.amb #mas .pet-spectrum{display:none!important}
     <div class="cover-stage"><div class="cover" id="cover"></div></div>
     <div class="info"><h1 id="ti">Sin reproducción</h1><div class="art" id="ar">Elegí una fuente de audio</div><button type="button" id="auraSource" aria-haspopup="dialog">Elegir fuente</button></div>
     <div class="prog"><div class="bar" id="bar"><b><i id="fill"></i></b></div><div class="tm"><span id="cur">0:00</span><span id="tot">0:00</span></div>
-      <div class="player-volume"><label for="auraVolume">Volumen</label><input id="auraVolume" type="range" min="0" max="100" step="1" value="100" disabled aria-describedby="auraVolumeText"><output id="auraVolumeText" for="auraVolume">Sin dispositivo activo</output></div>
+      <small id="auraSeekNotice" role="status"></small><div class="player-volume"><label for="auraVolume">Volumen</label><input id="auraVolume" type="range" min="0" max="100" step="1" value="100" disabled aria-describedby="auraVolumeText"><output id="auraVolumeText" for="auraVolume">Sin dispositivo activo</output></div>
     </div>
     <div class="ctl">
       <button id="prev" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zM20 6v12L9.5 12z"/></svg></button>
@@ -594,6 +594,7 @@ function seek(s){
   if(!spotifyActive()&&localActive()&&!Number.isFinite(demoPlayer.duration)){S.localSeek=Math.max(0,s);return}
   s=Math.max(0,Math.min(S.dur,s));
   if(!spotifyActive()){demoPlayer.currentTime=s;return}
+  $('#auraSeekNotice').textContent='';
   if(S.id)connectControl('/me/player/seek','PUT','position_ms='+Math.round(s*1e3),'seeking');
 }
 $('#bar').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();seek((e.clientX-r.left)/r.width*S.dur)};
@@ -958,6 +959,7 @@ function setSource(source){
   const spotifyWasPlaying=spotifyActive()&&S.play;
   sourceGeneration++;spotifyPollRevision++;
   transferPending=null;
+  $('#auraSeekNotice').textContent='';
   S.source=source;S.demo=source==='demo';
   setConnectDevice(null);
   $('#auraSpotifyDevices').replaceChildren();
@@ -1146,7 +1148,7 @@ async function spotifyResponse(path,opt={}){
       const seconds=Number(response.headers.get('Retry-After'));
       spotifyRetryAt=Date.now()+1000*(seconds>0?seconds:30);
     }
-    return {status:response.status,data:response.status===200?await response.json():null};
+    return {status:response.status,data:response.status===200&&(!opt.method||opt.method==='GET')?await response.json():null};
   }catch{return {status:0}}
 }
 function explainSpotify(status){
@@ -1154,7 +1156,10 @@ function explainSpotify(status){
   if(status===403)return 'Spotify rechazó el control. Revisá Premium, el acceso de la cuenta y el dispositivo.';
   if(status===404)return 'Abrí Spotify en el dispositivo donde querés reproducir.';
   if(status===429)return 'Spotify limitó las solicitudes. Probá de nuevo en un momento.';
-  return 'No pudimos comunicarnos con Spotify.';
+  if(status===400)return 'Spotify no aceptó los parámetros de esta acción.';
+  if(status>=500)return 'Spotify tiene un problema temporal. Probá otra vez en un momento.';
+  if(status>0)return 'Spotify rechazó la acción (HTTP '+status+').';
+  return 'No se pudo completar la solicitud. Revisá la conexión e intentá de nuevo.';
 }
 async function spotifyCommand(path,method='PUT',body){
   if(!spotifyActive()||spotifyCommandBusy)return false;
@@ -1166,7 +1171,11 @@ async function spotifyCommand(path,method='PUT',body){
     }:{})});
     if(!spotifyActive()||generation!==sourceGeneration)return false;
     if(result.status<200||result.status>=300){
-      spotifyMessage(explainSpotify(result.status));toast(explainSpotify(result.status));
+      const message=explainSpotify(result.status);
+      spotifyMessage(message);
+      if(path.startsWith('/me/player/seek?')){
+        $('#auraSeekNotice').textContent=message;
+      }else toast(message);
       return false;
     }
     spotifyMessage('');
