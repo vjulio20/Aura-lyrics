@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Aura 4.3 · Music Gear</title>
+<title>Aura 4.4 · Studio Demo</title>
 <meta name="theme-color" content="#100c19">
 <meta name="apple-mobile-web-app-title" content="Aura">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -229,10 +229,25 @@ body[data-track-title="full"] .card h1{display:block;overflow:visible}
 #mas[data-spectrum="on"]:not(.aura-real3d)>.pet-spectrum{display:flex}
 .pet-spectrum i{display:block;width:3px;height:100%;transform-origin:bottom;transform:scaleY(.2);border-radius:3px;background:#b9a6ff}
 body.aura-oled.amb #mas .pet-spectrum{display:none!important}
+.aura-compact .card{
+  display:grid;height:auto;grid-template-columns:minmax(0,84px) minmax(0,1fr);
+  grid-template-rows:auto auto auto;column-gap:12px;align-items:center;padding:12px
+}
+.aura-compact .cover-stage{display:contents}
+.aura-compact .card .cover{grid-area:1/1;width:100%;height:auto;border-radius:14px;background-size:cover}
+.aura-compact .card .info{grid-area:1/2;padding:0}
+.aura-compact .card .prog,.aura-compact .card .ctl{grid-column:1/-1;padding-top:4px}
+.aura-compact .card .ctl .pp{width:52px;height:52px}
+.amb.aura-compact .card{display:none}
+@media(min-width:821px){
+  .aura-compact:not(.amb) .app{grid-template-columns:minmax(248px,305px) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
+  .aura-compact .card{align-self:start}
+}
+@media(max-width:350px){.aura-compact .card{grid-template-columns:minmax(0,64px) minmax(0,1fr)}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;800&family=Space+Grotesk:wght@400;600;700&display=swap">
 </head>
-<body data-aura-version="4.3.0"><div class="aura-brand"><span class="aura-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Aura</span></div>
+<body data-aura-version="4.4.0"><div class="aura-brand"><span class="aura-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Aura</span></div>
 <div class="bg" id="bg"></div><video id="bgv" muted loop playsinline autoplay></video><div class="veil"></div><div class="grain"></div>
 
 <button class="gear" id="gear" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
@@ -266,6 +281,8 @@ body.aura-oled.amb #mas .pet-spectrum{display:none!important}
   <label>Energía <select id="men"><option value="c">Tranquila</option><option value="n">Normal</option><option value="i">Intensa</option></select></label>
   <label>Mascota <input type="file" id="mfile" accept="image/*" hidden><span class="row"><button class="btn" id="mpick">Usar mi imagen</button><button class="btn" id="mclr">Quitar imagen</button><button class="btn" id="mpos">Reubicar</button></span></label>
   <label class="sw">Crear relieve 3D de mi imagen<input type="checkbox" id="auraRelief" checked></label>
+  <label class="sw">Reproductor compacto<input type="checkbox" id="auraCompact"></label>
+  <button type="button" class="btn" id="auraDemoAction">Probar demo con sonido</button>
   <label class="sw">Accesorios musicales<input type="checkbox" id="auraMusicGear" checked></label>
   <label>Respuesta al sonido <select id="auraAudioSource"><option value="visual">Pulso visual automático</option><option value="tab">Audio de una pestaña</option><option value="mic">Micrófono</option></select></label>
   <button class="btn" type="button" id="auraAudioConnect">Conectar audio</button>
@@ -331,6 +348,7 @@ body.aura-oled.amb #mas .pet-spectrum{display:none!important}
 <div class="mas" id="mas" title="¡Tócame!"><svg viewBox="0 0 120 134" aria-hidden="true"><defs><radialGradient id="auraBody" cx="30%" cy="20%" r="85%"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="var(--a)"/><stop offset=".72" stop-color="var(--a)"/><stop offset="1" stop-color="#151226"/></radialGradient><linearGradient id="auraFoot" x2="0" y2="1"><stop stop-color="var(--a)"/><stop offset="1" stop-color="#171324"/></linearGradient></defs><ellipse class="sh" cx="60" cy="129" rx="36" ry="4"/><g class="bd"><ellipse class="ft" cx="42" cy="122" rx="13" ry="7"/><ellipse class="ft" cx="78" cy="122" rx="13" ry="7"/><path class="ar al" d="M20 80Q4 72 6 50"/><path class="ar arr" d="M100 80Q116 72 114 50"/><rect class="bo" x="14" y="20" width="92" height="100" rx="46"/><g class="ey"><circle cx="46" cy="62" r="11" fill="#fff"/><circle cx="74" cy="62" r="11" fill="#fff"/><circle class="pp" cx="46" cy="64" r="5"/><circle class="pp" cx="74" cy="64" r="5"/></g><ellipse class="mo" cx="60" cy="92" rx="9" ry="4"/></g></svg><div class="pet-spectrum" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="bub" id="bub"></div></div>
 <div class="np"><div class="c" id="npc"></div><div><b id="npt"></b><span id="npa"></span></div><time id="clk"></time></div>
 <div class="toast" id="toast"></div>
+<audio id="auraDemoAudio" src="./demo.wav" preload="none" loop></audio>
 
 <script>
 const $=s=>document.querySelector(s), R=document.documentElement;
@@ -482,13 +500,14 @@ function setPlay(p){const was=S.play;S.play=p;mood();vplay();if(was&&!p&&S.id){c
 async function poll(){
   if(S.demo||document.hidden)return;
   const j=await api('/me/player/currently-playing');
+  if(S.demo)return;
   if(j&&j.item&&j.currently_playing_type=='track'){
     S.ctx=j.context&&['playlist','album'].includes(j.context.type)?j.context.uri:null;
     setTrack(j.item,(j.item.album.images[0]||{}).url);
     S.pos=j.progress_ms/1e3;S.t0=performance.now();setPlay(j.is_playing);
   }
 }
-function now(){return S.play?Math.min(S.dur,S.pos+(performance.now()-S.t0)/1e3):S.pos}
+function now(){if(S.demo)return demoPlayer.currentTime;return S.play?Math.min(S.dur,S.pos+(performance.now()-S.t0)/1e3):S.pos}
 function tick(){
   const p=now();
   $('#fill').style.width=(p/S.dur*100)+'%';$('#cur').textContent=fmt(p);
@@ -503,13 +522,15 @@ function tick(){
 
 /* ---------- controles ---------- */
 function seek(s){
+  s=Math.max(0,Math.min(S.dur,s));
+  if(S.demo){demoPlayer.currentTime=s;return}
   S.pos=s;S.t0=performance.now();
   if(!S.demo)api('/me/player/seek?position_ms='+Math.round(s*1e3),{method:'PUT'});
 }
 $('#bar').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();seek((e.clientX-r.left)/r.width*S.dur)};
-$('#pp').onclick=()=>{const p=now();S.pos=p;S.t0=performance.now();setPlay(!S.play);if(!S.demo)api('/me/player/'+(S.play?'play':'pause'),{method:'PUT'})};
-$('#next').onclick=async()=>{if(S.demo)return;await api('/me/player/next',{method:'POST'});setTimeout(poll,500)};
-$('#prev').onclick=async()=>{if(S.demo)return;await api('/me/player/previous',{method:'POST'});setTimeout(poll,500)};
+$('#pp').onclick=()=>{if(S.demo){if(demoPlayer.paused)playDemo();else demoPlayer.pause();return}const p=now();S.pos=p;S.t0=performance.now();setPlay(!S.play);if(!S.demo)api('/me/player/'+(S.play?'play':'pause'),{method:'PUT'})};
+$('#next').onclick=async()=>{if(S.demo){seek(now()+5);return}await api('/me/player/next',{method:'POST'});setTimeout(poll,500)};
+$('#prev').onclick=async()=>{if(S.demo){seek(now()-5);return}await api('/me/player/previous',{method:'POST'});setTimeout(poll,500)};
 
 /* ---------- tarjetas para compartir ---------- */
 let tt,fc='s';
@@ -794,22 +815,70 @@ mood();
 mset();applyMascot();
 
 /* ---------- demo ---------- */
+const demoPlayer=$('#auraDemoAudio');
+let demoContext,demoAnalyser,demoBins;
+function prepareDemoAnalysis(){
+  const AudioEngine=window.AudioContext||window.webkitAudioContext;
+  if(!AudioEngine)return;
+  try{
+    if(!demoAnalyser){
+      demoContext=new AudioEngine();
+      const filter=demoContext.createAnalyser();
+      filter.fftSize=2048;
+      filter.smoothingTimeConstant=.66;
+      const source=demoContext.createMediaElementSource(demoPlayer);
+      source.connect(demoContext.destination);
+      source.connect(filter);
+      demoBins=new Uint8Array(filter.frequencyBinCount);
+      demoAnalyser=filter;
+    }
+    if(demoContext.state==='suspended')demoContext.resume().catch(()=>{});
+  }catch{}
+}
+function demoSpectrum(){
+  return S.demo&&!demoPlayer.paused&&demoContext?.state==='running'&&demoAnalyser?
+    {analyser:demoAnalyser,bins:demoBins,context:demoContext}:null;
+}
 function demoLyrics(){
-  const t=['Las luces se encienden despacio','y la avenida respira conmigo','cada paso deja un color en el suelo','nadie sabe a dónde vamos, y está bien','sube el volumen, que la noche es larga','dejamos las dudas en el último semáforo','todo suena mejor cuando no hay prisa','y el fondo es nuestro, lo pintamos a mano','seguimos brillando hasta que amanezca'];
-  S.lines=t.map((x,i)=>({t:4+i*8,x}));drawLyrics();translate();
+  const t=['Las luces se encienden despacio','La avenida respira conmigo','Cada paso deja un color en el suelo','Seguimos brillando hasta que amanezca'];
+  S.lines=t.map((x,i)=>({t:i*4,x}));drawLyrics();
+}
+function playDemo(){
+  prepareDemoAnalysis();
+  demoPlayer.play().catch(error=>{
+    if(error.name==='AbortError')return;
+    toast('No se pudo reproducir la demo. Tocá reproducir para reintentar.');
+  });
 }
 function demo(){
-  S.demo=true;
-  setTrack({id:'demo',name:'Horas de neón',artists:[{name:'Modo demo'}],album:{name:'Vista previa',images:[]},duration_ms:84e3});
-  S.pos=0;S.t0=performance.now();setPlay(true);
-  setInterval(()=>{if(now()>=S.dur-.1){S.pos=0;S.t0=performance.now()}},500);
+  if(!S.demo){
+    S.demo=true;
+    document.dispatchEvent(new Event('aura-demo-start'));
+    if(S.play)setPlay(false);
+    setTrack({id:'demo',name:'Horas de neón',artists:[{name:'Aura · Demo instrumental'}],album:{name:'Vista previa',images:[]},duration_ms:16000});
+    $('#prev').setAttribute('aria-label','Retroceder 5 segundos');
+    $('#next').setAttribute('aria-label','Avanzar 5 segundos');
+    $('#auraDemoAction').textContent='Salir de la demo';
+  }
+  $('#sheet').classList.remove('open');
+  playDemo();
 }
-
+demoPlayer.addEventListener('playing',()=>{if(S.demo)setPlay(true)});
+demoPlayer.addEventListener('pause',()=>{if(S.demo)setPlay(false)});
+demoPlayer.addEventListener('error',()=>{if(S.demo)setPlay(false)});
+$('#auraDemoAction').onclick=()=>{if(S.demo)location.reload();else demo()};
+$('#auraCompact').checked=P.compact===true;
+function applyCompact(){
+  P.compact=$('#auraCompact').checked;
+  B.classList.toggle('aura-compact',P.compact);
+}
+applyCompact();
+$('#auraCompact').onchange=()=>{applyCompact();save()};
 /* ---------- pantalla de inicio ---------- */
 function hero(){
   $('#lyr').innerHTML=`<div class="hero"><h2>Tu música,<br>tu escena.</h2>
   <p>Conecta tu cuenta de Spotify para ver la letra sincronizada sobre el fondo que elijas.</p>
-  <div class="row"><button class="btn p" id="go">Conectar con Spotify</button><button class="btn" id="dm">Ver demo</button></div>
+  <div class="row"><button class="btn p" id="go">Conectar con Spotify</button><button class="btn" id="dm">Ver demo con sonido</button></div>
   <p class="hint">Si Spotify te muestra un error de acceso, pide a quien te compartió Aura que agregue tu correo en su panel de desarrolladores.</p>
   <details${S.cid?'':' open'}><summary>Configuración avanzada</summary><p>Usa tu propio Client ID de Spotify y registra esta dirección como Redirect URI: <code>${RU}</code></p>
   <div class="row"><input class="in" id="cid" placeholder="Client ID de Spotify" value="${S.cid}" autocomplete="off"></div></details></div>`;
@@ -822,6 +891,7 @@ function hero(){
   requestAnimationFrame(tick);
   if(navigator.onLine&&S.cid&&(localStorage.tok||location.search.includes('code='))){
     const t=await getTok().catch(()=>null);
+    if(S.demo)return;
     if(t){$('#out').hidden=false;$('#lnk').hidden=false;$('#lyr').innerHTML='<div class="empty">Reproduce algo en Spotify y aparecerá aquí.</div>';poll();setInterval(poll,6000);return}
   }
   hero();
@@ -1177,18 +1247,20 @@ audioButton.onclick=async()=>{
 };
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&audioSource.value==='mic')stopAudio()});
 addEventListener('pagehide',stopAudio);
+document.addEventListener('aura-demo-start',stopAudio);
 stopAudio();
 const bandEdges=[35,110,250,550,1400,3500,8500];
 function readBands(time,playing,reduced){
   if(reduced){bands.fill(0);return bands}
-  if(analyser)analyser.getByteFrequencyData(bins);
+  const input=demoSpectrum()||(analyser?{analyser,bins,context:audioContext}:null);
+  if(input)input.analyser.getByteFrequencyData(input.bins);
   for(let i=0;i<bands.length;i++){
     let energy=0;
-    if(analyser){
-      const binHz=audioContext.sampleRate/analyser.fftSize;
+    if(input){
+      const binHz=input.context.sampleRate/input.analyser.fftSize;
       const start=Math.max(1,Math.ceil(bandEdges[i]/binHz));
-      const end=Math.min(bins.length,Math.ceil(bandEdges[i+1]/binHz));
-      for(let j=start;j<end;j++)energy+=bins[j];
+      const end=Math.min(input.bins.length,Math.ceil(bandEdges[i+1]/binHz));
+      for(let j=start;j<end;j++)energy+=input.bins[j];
       energy=Math.max(0,energy/(Math.max(1,end-start)*255)-.10);
     }else if(playing){
       const beat=(time*2+i*.21)%1;
