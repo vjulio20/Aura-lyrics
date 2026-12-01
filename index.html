@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Aura 4.11 · Galería</title>
+<title>Aura 4.12 · Cristal</title>
 <meta name="theme-color" content="#100c19">
 <meta name="apple-mobile-web-app-title" content="Aura">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -282,8 +282,52 @@ body[data-lyric-neon]:not([data-lyric-neon="off"]) #lyr .l.on{color:var(--lyric-
 @media(max-width:650px){.amb .np{flex-wrap:wrap}.amb .np>div:nth-child(2){flex:1}.route-controls{flex-basis:100%;justify-content:center}.route-controls button{padding:6px 8px}}
 #galleryItems{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px}.gallery-tile{min-width:0;border:1px solid var(--line);border-radius:12px;padding:6px}.gallery-tile img{display:block;width:100%;height:94px;object-fit:contain}.gallery-tile span{display:block;overflow-wrap:anywhere}#galleryContribute[hidden]{display:none}</style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;800&family=Space+Grotesk:wght@400;600;700&display=swap">
+<style>
+/* Ambient transport */
+.amb .np{
+ box-sizing:border-box;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;
+ align-items:center;gap:clamp(10px,2vw,24px);width:auto;max-width:1000px;margin-inline:auto;
+ left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));
+ bottom:max(12px,env(safe-area-inset-bottom));padding:10px 14px;border-radius:24px;
+ border:1px solid #ffffff38;color:#fbfaff;background:linear-gradient(120deg,#292736ed,#10111ce8);
+ box-shadow:inset 0 1px 0 #ffffff18,0 6px 25px #0005;
+ backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)
+}
+.np .c{border-radius:12px;box-shadow:0 0 0 1px #ffffff24}
+.np .ambient-track span{color:#d0ccda}
+.np time{font-size:clamp(16px,2vw,26px);white-space:nowrap}
+.np .route-controls{display:flex;gap:6px;align-items:center;justify-content:center}
+.np .route-controls button{
+ box-sizing:border-box;display:grid;place-items:center;padding:0;width:48px;height:48px;
+ border:1px solid #ffffff35;border-radius:50%;background:#ffffff0e;color:#faf8ff;cursor:pointer
+}
+.np .route-controls button[hidden]{display:none}
+.np .route-controls svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.np #routePause{background:linear-gradient(145deg,#fff9ff,#d3c9ff);color:#201c32;border-color:#fff9}
+.np #routeVoice[aria-pressed="true"]{background:#603e78;color:white}
+.np .route-controls button:focus-visible{outline:3px solid #80eaff;outline-offset:2px}
+.np .route-controls button:active:enabled{transform:translateY(1px)}
+.np .route-controls button:disabled{opacity:.45;cursor:default}
+.amb.aura-route .np{max-width:620px;grid-template-columns:auto minmax(0,1fr) auto}
+.amb.aura-route .route-controls{grid-column:1/-1}
+.amb.aura-route .route-controls button{width:58px;height:58px}
+@media(max-width:650px){
+ .amb .np{grid-template-columns:auto minmax(0,1fr) auto;gap:8px 10px;padding:10px 12px;border-radius:21px}
+ .np .c{width:40px;height:40px}
+ .np .ambient-track b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.15;overflow-wrap:anywhere}
+ .np .ambient-track span{font-size:13px}
+ .np time{font-size:16px}
+ .np .route-controls{grid-column:1/-1;gap:12px}
+}
+@media(max-height:420px) and (min-width:480px){
+ .amb:not(.aura-route) .np{grid-template-columns:auto minmax(0,1fr) auto auto;padding-block:4px}
+ .amb:not(.aura-route) .route-controls{grid-column:auto;gap:5px}
+}
+body.aura-oled.amb .np{background:#000;backdrop-filter:none;-webkit-backdrop-filter:none}
+@media(prefers-reduced-transparency:reduce){.amb .np{background:#171621;backdrop-filter:none;-webkit-backdrop-filter:none}}
+</style>
 </head>
-<body data-aura-version="4.11.0"><div class="aura-brand"><span class="aura-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Aura</span></div>
+<body data-aura-version="4.12.0"><div class="aura-brand"><span class="aura-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Aura</span></div>
 <div class="bg" id="bg"></div><video id="bgv" muted loop playsinline autoplay></video><div class="veil"></div><div class="grain"></div>
 
 <button class="gear" id="gear" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
@@ -429,7 +473,8 @@ body[data-lyric-neon]:not([data-lyric-neon="off"]) #lyr .l.on{color:var(--lyric-
   <div class="row"><button class="btn seg on" data-f="s">Historia</button><button class="btn seg" data-f="q">Cuadrado</button></div>
   <div class="row"><button class="btn p" id="dl">Descargar</button><button class="btn" id="sh">Compartir</button><button class="btn" id="mc">Cerrar</button></div></div></div>
 <div class="mas" id="mas" title="¡Tócame!"><svg viewBox="0 0 120 134" aria-hidden="true"><defs><radialGradient id="auraBody" cx="30%" cy="20%" r="85%"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="var(--a)"/><stop offset=".72" stop-color="var(--a)"/><stop offset="1" stop-color="#151226"/></radialGradient><linearGradient id="auraFoot" x2="0" y2="1"><stop stop-color="var(--a)"/><stop offset="1" stop-color="#171324"/></linearGradient></defs><ellipse class="sh" cx="60" cy="129" rx="36" ry="4"/><g class="bd"><ellipse class="ft" cx="42" cy="122" rx="13" ry="7"/><ellipse class="ft" cx="78" cy="122" rx="13" ry="7"/><path class="ar al" d="M20 80Q4 72 6 50"/><path class="ar arr" d="M100 80Q116 72 114 50"/><rect class="bo" x="14" y="20" width="92" height="100" rx="46"/><g class="ey"><circle cx="46" cy="62" r="11" fill="#fff"/><circle cx="74" cy="62" r="11" fill="#fff"/><circle class="pp" cx="46" cy="64" r="5"/><circle class="pp" cx="74" cy="64" r="5"/></g><ellipse class="mo" cx="60" cy="92" rx="9" ry="4"/></g></svg><div class="pet-spectrum" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="bub" id="bub"></div></div>
-<div class="np"><div class="c" id="npc"></div><div><b id="npt"></b><span id="npa"></span></div><time id="clk"></time><div class="route-controls" role="group" aria-label="Controles ambientales"><button id="routePrev">Anterior</button><button id="routePause">Reproducir</button><button id="routeNext">Siguiente</button><button id="routeVoice" hidden>Voz</button></div></div>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs><symbol id="ambient-prev" viewBox="0 0 24 24"><path d="M6 5v14m13-14L9 12l10 7z"/></symbol><symbol id="ambient-next" viewBox="0 0 24 24"><path d="M18 5v14M5 5l10 7-10 7z"/></symbol><symbol id="ambient-play" viewBox="0 0 24 24"><path d="M8 4.5v15l12-7.5z" fill="currentColor"/></symbol><symbol id="ambient-pause" viewBox="0 0 24 24"><path d="M8.5 5v14m7-14v14" stroke-width="4"/></symbol><symbol id="ambient-back" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 5v5h5"/><path d="M14 9h-4v3h2a2 2 0 1 1-2 3"/></symbol><symbol id="ambient-forward" viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7m1-12v5h-5"/><path d="M14 9h-4v3h2a2 2 0 1 1-2 3"/></symbol><symbol id="ambient-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v3m-3 0h6"/></symbol><symbol id="ambient-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></symbol></defs></svg>
+<div class="np"><div class="c" id="npc"></div><div class="ambient-track"><b id="npt"></b><span id="npa"></span></div><time id="clk"></time><div class="route-controls" role="group" aria-label="Controles ambientales"><button type="button" id="routePrev" aria-label="Canción anterior" title="Canción anterior"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ambient-prev"/></svg></button><button type="button" id="routePause" aria-label="Reproducir" title="Reproducir"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ambient-play"/></svg></button><button type="button" id="routeNext" aria-label="Canción siguiente" title="Canción siguiente"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ambient-next"/></svg></button><button type="button" id="routeVoice" aria-label="Activar voz" title="Activar voz" hidden><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ambient-mic"/></svg></button></div></div>
 <div class="toast" id="toast"></div>
 <audio id="auraDemoAudio" src="./demo.wav" preload="none" loop></audio>
 
@@ -2172,10 +2217,20 @@ choice.addEventListener('change',()=>{localStorage.setItem('aura3dQuality',choic
   }
   routeStyle();
   route.onchange=()=>{P.route=route.checked;save();routeStyle()};
+  function controlIcon(button,icon,label){
+    if(button.title===label)return;
+    button.title=label;
+    button.setAttribute('aria-label',label);
+    button.querySelector('use').setAttribute('href','#ambient-'+icon);
+  }
+  function voiceState(active){
+    voice.setAttribute('aria-pressed',String(active));
+    controlIcon(voice,active?'stop':'mic',active?'Detener escucha':'Activar voz');
+  }
   function stopVoice(){
     const current=listening;listening=null;
     if(current)current.abort();
-    voice.textContent='Voz';
+    voiceState(false);
   }
   function voiceAction(text){
     const command=text.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[.,!?¿¡]/g,'').trim();
@@ -2206,16 +2261,16 @@ choice.addEventListener('change',()=>{localStorage.setItem('aura3dQuality',choic
       if(action)localAction(action);else toast('Decí siguiente, anterior, pausa o continuar.');
     };
     rec.onerror=e=>{if(listening===rec&&e.error!=='aborted')toast(e.error==='not-allowed'?'El navegador no permitió usar el micrófono.':'No se pudo reconocer la orden.')};
-    rec.onend=()=>{if(listening===rec){listening=null;voice.textContent='Voz'}};
-    try{rec.start();voice.textContent='Escuchando…'}catch{stopVoice();toast('Voz no disponible ahora.')}
+    rec.onend=()=>{if(listening===rec){listening=null;voiceState(false)}};
+    try{rec.start();voiceState(true)}catch{stopVoice();toast('Voz no disponible ahora.')}
   };
   const actions={play:'play',pause:'pause',nexttrack:'next',previoustrack:'previous'};
   function sync(){
     if(lastSource!==S.source){stopVoice();lastSource=S.source}
     voice.hidden=!Recognition||!localActive()||!P.routeVoice;
-    $('#routePause').textContent=S.play?'Pausar':'Reproducir';
-    $('#routePrev').textContent=S.demo?'−5 s':'Anterior';
-    $('#routeNext').textContent=S.demo?'+5 s':'Siguiente';
+    controlIcon($('#routePause'),S.play?'pause':'play',S.play?'Pausar':'Reproducir');
+    controlIcon($('#routePrev'),S.demo?'back':'prev',S.demo?'Retroceder 5 segundos':'Canción anterior');
+    controlIcon($('#routeNext'),S.demo?'forward':'next',S.demo?'Avanzar 5 segundos':'Canción siguiente');
     for(const id of ['routePrev','routeNext','routePause'])$('#'+id).disabled=!S.id;
     const session=navigator.mediaSession;if(!session)return;
     if(spotifyActive()||!S.id){
