@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Aura 4.8 · Biblioteca y neón</title>
+<title>Aura 4.9 · Figuras</title>
 <meta name="theme-color" content="#100c19">
 <meta name="apple-mobile-web-app-title" content="Aura">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -277,7 +277,7 @@ body[data-lyric-neon]:not([data-lyric-neon="off"]) #lyr .l.on{color:var(--lyric-
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;800&family=Space+Grotesk:wght@400;600;700&display=swap">
 </head>
-<body data-aura-version="4.8.0"><div class="aura-brand"><span class="aura-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Aura</span></div>
+<body data-aura-version="4.9.0"><div class="aura-brand"><span class="aura-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Aura</span></div>
 <div class="bg" id="bg"></div><video id="bgv" muted loop playsinline autoplay></video><div class="veil"></div><div class="grain"></div>
 
 <button class="gear" id="gear" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
@@ -808,29 +808,77 @@ addEventListener('mousemove',e=>{
   mas.querySelectorAll('.pp').forEach(q=>q.style.transform=`translate(${dx/d*k}px,${dy/d*k}px)`);
 },{passive:true});
 /* quita fondos blancos o de cuadros (falso transparente) conectados al borde */
-function cutout(b){return new Promise(res=>{
-  const i=new Image(),u=URL.createObjectURL(b);
-  i.onerror=()=>{URL.revokeObjectURL(u);res(b)};
-  i.onload=()=>{URL.revokeObjectURL(u);
-    const k=Math.min(1,512/Math.max(i.width,i.height)),w=Math.round(i.width*k),h=Math.round(i.height*k),c=document.createElement('canvas');
-    c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(i,0,0,w,h);
-    let d;try{d=x.getImageData(0,0,w,h)}catch{return res(b)}
-    const a=d.data,seen=new Uint8Array(w*h),st=[];
-    const bg=p=>{const o=p*4,mx=Math.max(a[o],a[o+1],a[o+2]),mn=Math.min(a[o],a[o+1],a[o+2]);return a[o+3]<10||(mx-mn<22&&mn>165)};
-    const push=p=>{if(!seen[p]&&bg(p)){seen[p]=1;st.push(p)}};
-    for(let X=0;X<w;X++){push(X);push((h-1)*w+X)}
-    for(let Y=0;Y<h;Y++){push(Y*w);push(Y*w+w-1)}
-    while(st.length){const p=st.pop(),X=p%w;if(X>0)push(p-1);if(X<w-1)push(p+1);if(p>=w)push(p-w);if(p<w*(h-1))push(p+w)}
-    let n=0;for(let p=0;p<w*h;p++)if(seen[p])n++;
-    if(n<w*h*.03||n>w*h*.95)return res(b);
-    const f=[];
-    for(let p=0;p<w*h;p++){if(seen[p])continue;const X=p%w,o=p*4,mx=Math.max(a[o],a[o+1],a[o+2]),mn=Math.min(a[o],a[o+1],a[o+2]);
-      if(mn>130&&mx-mn<40&&((X>0&&seen[p-1])||(X<w-1&&seen[p+1])||(p>=w&&seen[p-w])||(p<w*(h-1)&&seen[p+w])))f.push(p)}
-    for(let p=0;p<w*h;p++)if(seen[p])a[p*4+3]=0;
-    f.forEach(p=>a[p*4+3]=0);
-    x.putImageData(d,0,0);c.toBlob(o=>res(o||b),'image/png');
-  };
-  i.src=u})}
+function isolateFigure(data,w,h){
+  const count=w*h,hist=new Map();
+  let samples=0,transparent=0;
+  for(let p=0;p<count;p++){
+    const i=4*p;
+    if(data[i+3]<20)transparent++;
+    if(p>=w&&p<count-w&&p%w!==0&&p%w!==w-1)continue;
+    if(data[i+3]<128)continue;
+    samples++;
+    const key=(data[i]>>4)*256+(data[i+1]>>4)*16+(data[i+2]>>4);
+    const bin=hist.get(key)||[0,0,0,0];
+    bin[0]++;for(let c=0;c<3;c++)bin[c+1]+=data[i+c];
+    hist.set(key,bin);
+  }
+  const colors=[...hist.values()].sort((a,b)=>b[0]-a[0]);
+  const palette=colors.filter(b=>b[0]>=samples*.15).slice(0,2);
+  if(transparent<count*.015&&palette.reduce((sum,b)=>sum+b[0],0)>=samples*.55&&samples){
+    const refs=palette.map(b=>b.slice(1).map(v=>v/b[0]));
+    const seen=new Uint8Array(count),stack=new Int32Array(count);
+    let top=0,removed=0;
+    function push(p){
+      if(seen[p])return;
+      seen[p]=1;
+      const i=p*4;
+      if(data[i+3]>20&&!refs.some(rgb=>{
+        const r=rgb[0]-data[i],g=rgb[1]-data[i+1],b=rgb[2]-data[i+2];
+        const hi=Math.max(r,g,b),lo=Math.min(r,g,b);
+        return (lo>=-30&&hi<=30)||(lo>=0&&hi<94&&hi-lo<32);
+      }))return;
+      stack[top++]=p;seen[p]=2;removed++;
+    }
+    for(let x=0;x<w;x++){push(x);push(count-w+x)}
+    for(let y=0;y<h;y++){push(y*w);push(y*w+w-1)}
+    while(top){
+      const p=stack[--top];
+      if(p%w)push(p-1);
+      if(p%w<w-1)push(p+1);
+      if(p>=w)push(p-w);
+      if(p<count-w)push(p+w);
+    }
+    if(removed>count*.01&&removed<count*.995){
+      for(let p=0;p<count;p++)if(seen[p]===2)data[4*p+3]=0;
+    }
+  }
+  let left=w,right=-1,upper=h,lower=-1;
+  for(let p=0;p<count;p++)if(data[p*4+3]>=40){
+    const x=p%w,y=Math.floor(p/w);
+    left=Math.min(left,x);right=Math.max(right,x);upper=Math.min(upper,y);lower=Math.max(lower,y);
+  }
+  return right<left?null:{left,upper,width:right-left+1,height:lower-upper+1};
+}
+async function cutout(blob){
+  const image=new Image(),url=URL.createObjectURL(blob);
+  try{
+    image.src=url;await image.decode();
+    const scale=Math.min(1,768/Math.max(image.naturalWidth,image.naturalHeight));
+    const c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(image.naturalWidth*scale));
+    c.height=Math.max(1,Math.round(image.naturalHeight*scale));
+    const ctx=c.getContext('2d',{willReadFrequently:true});
+    ctx.drawImage(image,0,0,c.width,c.height);
+    const frame=ctx.getImageData(0,0,c.width,c.height);
+    const box=isolateFigure(frame.data,c.width,c.height);
+    if(!box)return blob;
+    ctx.putImageData(frame,0,0);
+    const cropped=document.createElement('canvas');
+    cropped.width=box.width+4;cropped.height=box.height+4;
+    cropped.getContext('2d').drawImage(c,box.left,box.upper,box.width,box.height,2,2,box.width,box.height);
+    return await new Promise(resolve=>cropped.toBlob(result=>resolve(result||blob),'image/png'));
+  }catch{return blob}finally{URL.revokeObjectURL(url)}
+}
 let imageRevision=0;
 async function mimg(b){
   const revision=++imageRevision;
@@ -1904,45 +1952,51 @@ choice.value=localStorage.getItem('aura3dQuality')||'auto';
 const visible=()=>!document.hidden&&!host.hidden&&(host.dataset.petView!=='image'||reliefOption.checked)&&choice.value!=='off';
 function fallback(){host.classList.remove('aura-real3d');}
 function disposeModel(){if(!model)return;scene.remove(model);model.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){o.material.map?.dispose();o.material.dispose()}});model=null;key=null;speakers.length=equalizer.length=gearMotion.length=0;}
-function buildRelief(image,steps){
-  const aspect=image.naturalWidth/image.naturalHeight;
-  if(!Number.isFinite(aspect)||aspect<=0)throw Error('Imagen sin dimensiones');
-  const width=2.15*Math.min(1,aspect),height=2.15*Math.min(1,1/aspect);
-  const pixels=document.createElement('canvas');
-  const edge=steps+1;
-  pixels.width=pixels.height=edge;
-  const ctx=pixels.getContext('2d',{willReadFrequently:true});
-  ctx.drawImage(image,0,0,edge,edge);
-  const rgba=ctx.getImageData(0,0,edge,edge).data;
-  const geometry=new T.PlaneGeometry(width,height,steps,steps);
-  const vertices=geometry.attributes.position;
-  for(let y=0;y<edge;y++){
-    for(let x=0;x<edge;x++){
-      const u=x/steps,v=y/steps,index=y*edge+x;
-      let light=0,weight=0;
-      for(let row=Math.max(0,y-1);row<=Math.min(steps,y+1);row++){
-        for(let col=Math.max(0,x-1);col<=Math.min(steps,x+1);col++){
-          const i=(row*edge+col)*4,alpha=rgba[i+3]/255;
-          light+=(rgba[i]*.2126+rgba[i+1]*.7152+rgba[i+2]*.0722)*alpha;
-          weight+=alpha;
-        }
-      }
-      const dome=Math.sin(Math.PI*u)*Math.sin(Math.PI*v);
-      vertices.setZ(index,.045 + dome*(.23 + .16*light/Math.max(1,255*weight)));
-    }
+function silhouetteMesh(rgba,n,width,height){
+  const stride=n+1,mask=new Uint8Array(n*n),dist=new Float32Array(stride*stride);
+  for(let i=0;i<mask.length;i++)mask[i]=rgba[4*i+3]>=80?1:0;
+  const inside=(x,y)=>x>=0&&y>=0&&x<n&&y<n&&mask[y*n+x];
+  for(let y=0;y<=n;y++)for(let x=0;x<=n;x++)
+    dist[y*stride+x]=inside(x-1,y-1)&&inside(x,y-1)&&inside(x-1,y)&&inside(x,y)?n:0;
+  for(let i=stride+1;i<dist.length;i++)if(dist[i])dist[i]=Math.min(dist[i],dist[i-1]+1,dist[i-stride]+1);
+  for(let i=dist.length-stride-2;i>=0;i--)if(dist[i])dist[i]=Math.min(dist[i],dist[i+1]+1,dist[i+stride]+1);
+  const positions=[],uv=[],indices=[],verts=new Map();
+  function vertex(x,y,back){
+    const i=y*stride+x,key=2*i+Number(back);
+    if(verts.has(key))return verts.get(key);
+    const pixel=4*(Math.min(n-1,y)*n+Math.min(n-1,x));
+    const light=(rgba[pixel]*.21+rgba[pixel+1]*.72+rgba[pixel+2]*.07)/255;
+    const depth=.018+(.26+.09*light)*Math.sqrt(Math.min(1,dist[i]/(n*.16)));
+    const index=positions.length/3;
+    positions.push((x/n-.5)*width,(.5-y/n)*height,back?-depth*.78:depth);
+    uv.push(x/n,1-y/n);verts.set(key,index);return index;
   }
-  geometry.computeVertexNormals();
-  const texture=new T.Texture(image);
-  texture.colorSpace=T.SRGBColorSpace;
-  texture.needsUpdate=true;
-  const material=new T.MeshStandardMaterial({
-    map:texture,alphaTest:.27,side:T.DoubleSide,roughness:.72,
-    emissive:0xffffff,emissiveMap:texture,emissiveIntensity:.16
-  });
-  const relief=new T.Mesh(geometry,material);
-  disposeModel();
-  model=new T.Group();model.add(relief);scene.add(model);
-  key=image;detail=steps;
+  function quad(a,b,c,d){indices.push(a,b,c,a,c,d)}
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(inside(x,y)){
+    const corners=[[x,y],[x,y+1],[x+1,y+1],[x+1,y]];
+    const front=corners.map(([u,v])=>vertex(u,v,false)),back=corners.map(([u,v])=>vertex(u,v,true));
+    quad(...front);quad(...back.slice().reverse());
+    const neighbors=[[x-1,y],[x,y+1],[x+1,y],[x,y-1]];
+    neighbors.forEach(([u,v],i)=>{
+      if(!inside(u,v)){const j=(i+1)%4;quad(front[j],front[i],back[i],back[j])}
+    });
+  }
+  if(!indices.length)throw Error('Silueta vacía');
+  return {positions,uv,indices};
+}
+function buildRelief(image,steps){
+  const aspect=image.naturalWidth/image.naturalHeight,n=steps*2;
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=n;
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});
+  ctx.drawImage(image,0,0,n,n);
+  const mesh=silhouetteMesh(ctx.getImageData(0,0,n,n).data,n,2.15*Math.min(1,aspect),2.15*Math.min(1,1/aspect));
+  const geometry=new T.BufferGeometry();
+  geometry.setAttribute('position',new T.Float32BufferAttribute(mesh.positions,3));
+  geometry.setAttribute('uv',new T.Float32BufferAttribute(mesh.uv,2));
+  geometry.setIndex(mesh.indices);geometry.computeVertexNormals();
+  const texture=new T.Texture(image);texture.colorSpace=T.SRGBColorSpace;texture.needsUpdate=true;
+  const material=new T.MeshStandardMaterial({map:texture,roughness:.72,alphaTest:.15,side:T.DoubleSide});
+  disposeModel();model=new T.Group();model.add(new T.Mesh(geometry,material));scene.add(model);key=image;detail=steps;
 }
 function build(id){disposeModel();model=new T.Group();scene.add(model);const colors={blob:0x42e6a0,cat:0x343044,robot:0xc8e5ef,ghost:0xb7a0ff};const c=colors[id]||colors.blob;
 function part(geo,color,x,y,z,sx=1,sy=1,sz=1,glow=false){const m=new T.Mesh(geo,new T.MeshStandardMaterial({color,roughness:.28,metalness:id==='robot'?.48:.08,emissive:glow?color:0,emissiveIntensity:glow?.45:0}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);model.add(m);return m;}
