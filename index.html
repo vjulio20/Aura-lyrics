@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Aura 4.9 · Figuras</title>
+<title>Aura 4.11 · Galería</title>
 <meta name="theme-color" content="#100c19">
 <meta name="apple-mobile-web-app-title" content="Aura">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -274,10 +274,16 @@ body[data-lyric-neon="ambar"]{--lyric-core:#fff4d3;--lyric-glow:#ffae32}
 body[data-lyric-neon]:not([data-lyric-neon="off"]) #lyr .l.on{color:var(--lyric-core);text-shadow:0 1px 3px #000,0 0 .20em var(--lyric-glow),0 0 .55em var(--lyric-glow)}
 #lyr .l .tr{text-shadow:0 1px 3px #121018}
 @media(forced-colors:active){#lyr .l.on,#lyr .l .tr{text-shadow:none!important}}
-</style>
+.amb .np,.amb.idle .np{pointer-events:auto;cursor:auto}
+.route-controls{display:flex;align-items:center;gap:6px}.route-controls button{min-height:48px;min-width:48px;border-radius:14px;border:1px solid #ffffff44;background:#26202f;color:white;padding:6px 12px;font:inherit}.route-controls button:disabled{opacity:.5}
+.amb.aura-route{background:#080910}.amb.aura-route :is(.bg,#bgv,.veil,.grain,.app,#mas){display:none!important}
+.amb.aura-route .np{top:50%;bottom:auto;transform:translateY(-50%);flex-wrap:wrap;justify-content:center}
+.amb.aura-route .route-controls{flex-basis:100%;justify-content:center}.amb.aura-route .route-controls button{min-height:58px}
+@media(max-width:650px){.amb .np{flex-wrap:wrap}.amb .np>div:nth-child(2){flex:1}.route-controls{flex-basis:100%;justify-content:center}.route-controls button{padding:6px 8px}}
+#galleryItems{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px}.gallery-tile{min-width:0;border:1px solid var(--line);border-radius:12px;padding:6px}.gallery-tile img{display:block;width:100%;height:94px;object-fit:contain}.gallery-tile span{display:block;overflow-wrap:anywhere}#galleryContribute[hidden]{display:none}</style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;800&family=Space+Grotesk:wght@400;600;700&display=swap">
 </head>
-<body data-aura-version="4.9.0"><div class="aura-brand"><span class="aura-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Aura</span></div>
+<body data-aura-version="4.11.0"><div class="aura-brand"><span class="aura-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Aura</span></div>
 <div class="bg" id="bg"></div><video id="bgv" muted loop playsinline autoplay></video><div class="veil"></div><div class="grain"></div>
 
 <button class="gear" id="gear" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
@@ -295,6 +301,7 @@ body[data-lyric-neon]:not([data-lyric-neon="off"]) #lyr .l.on{color:var(--lyric-
   <label>Aplicar los cambios a
     <select id="scope"><option value="song">Esta canción</option><option value="ctx">Esta playlist o álbum</option><option value="all">Todas las canciones</option></select>
   </label>
+  <button class="btn" id="galleryScenes">Elegir fondo de la galería</button>
   <label>Imagen o video de fondo
     <input type="file" id="file" accept="image/*,video/*" hidden>
     <span class="row"><button class="btn" id="pick">Elegir archivo</button><button class="btn" id="clear">Quitar</button></span><small id="scn"></small>
@@ -312,6 +319,7 @@ body[data-lyric-neon]:not([data-lyric-neon="off"]) #lyr .l.on{color:var(--lyric-
   <small id="translationNote" role="status"></small><button type="button" class="btn" id="retryTranslation" hidden>Reintentar traducción</button>
   </div></details>
   <details class="aura-settings-group"><summary>Mascota, accesorios y sonido</summary><div class="aura-settings-items">
+  <button class="btn" id="galleryPets">Elegir mascota de la galería</button>
   <label>Qué mascota mostrar <select id="petMode"><option value="scene">Según la escena</option><option value="character">Siempre mi personaje</option><option value="image">Siempre mi imagen</option></select></label>
   <small id="petViewStatus" role="status"></small>
   <label class="sw">Mostrar mascota<input type="checkbox" id="masOn"></label>
@@ -332,6 +340,9 @@ body[data-lyric-neon]:not([data-lyric-neon="off"]) #lyr .l.on{color:var(--lyric-
   <label>Calidad de mascota 3D <select id="aura3dQuality"><option value="auto">Automática</option><option value="high">Alta</option><option value="low">Eco</option><option value="off">2.5D</option></select></label><small id="aura3dStatus" role="status">3D bajo demanda</small>
   </div></details>
   <details class="aura-settings-group"><summary>Modo ambiental</summary><div class="aura-settings-items">
+  <label class="sw">Vista de ruta en modo ambiental<input type="checkbox" id="routeMode"></label>
+  <label class="sw">Voz por toque para Mi música<input type="checkbox" id="routeVoiceOpt"></label>
+  <small>El navegador puede procesar el audio en línea. Órdenes: siguiente, anterior, pausa y continuar.</small>
   <label class="sw">Modo OLED ambiental<input type="checkbox" id="auraOled"></label><small id="auraWakeStatus" role="status">Pantalla activa: disponible según navegador.</small><label class="sw">Mostrar reloj en modo ambiental<input type="checkbox" id="clkOn"></label>
 
   </div></details>
@@ -394,6 +405,9 @@ body[data-lyric-neon]:not([data-lyric-neon="off"]) #lyr .l.on{color:var(--lyric-
   </section>
   <section class="lyr" id="lyr"></section>
 </main>
+<dialog id="sharedGallery" class="aura-sources" aria-labelledby="galleryTitle">
+  <header><h2 id="galleryTitle">Galería compartida</h2><form method="dialog"><button class="btn">Cerrar</button></form></header>
+  <p id="galleryNotice" role="status"></p><div class="row"><button class="btn" id="galleryRefresh">Actualizar</button><a id="galleryContribute" class="btn" target="_blank" rel="noopener noreferrer" hidden>Aportar en GitHub ↗</a></div><div id="galleryItems"></div></dialog>
 <dialog id="auraSources" class="aura-sources" aria-labelledby="auraSourcesTitle">
   <header><h2 id="auraSourcesTitle">Fuente de audio</h2><form method="dialog"><button class="btn" value="close">Cerrar</button></form></header>
   <div class="row"><button class="btn" id="auraSourcesSpotify">Spotify</button><button class="btn" id="auraSourcesDemo">Demo</button></div>
@@ -415,7 +429,7 @@ body[data-lyric-neon]:not([data-lyric-neon="off"]) #lyr .l.on{color:var(--lyric-
   <div class="row"><button class="btn seg on" data-f="s">Historia</button><button class="btn seg" data-f="q">Cuadrado</button></div>
   <div class="row"><button class="btn p" id="dl">Descargar</button><button class="btn" id="sh">Compartir</button><button class="btn" id="mc">Cerrar</button></div></div></div>
 <div class="mas" id="mas" title="¡Tócame!"><svg viewBox="0 0 120 134" aria-hidden="true"><defs><radialGradient id="auraBody" cx="30%" cy="20%" r="85%"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="var(--a)"/><stop offset=".72" stop-color="var(--a)"/><stop offset="1" stop-color="#151226"/></radialGradient><linearGradient id="auraFoot" x2="0" y2="1"><stop stop-color="var(--a)"/><stop offset="1" stop-color="#171324"/></linearGradient></defs><ellipse class="sh" cx="60" cy="129" rx="36" ry="4"/><g class="bd"><ellipse class="ft" cx="42" cy="122" rx="13" ry="7"/><ellipse class="ft" cx="78" cy="122" rx="13" ry="7"/><path class="ar al" d="M20 80Q4 72 6 50"/><path class="ar arr" d="M100 80Q116 72 114 50"/><rect class="bo" x="14" y="20" width="92" height="100" rx="46"/><g class="ey"><circle cx="46" cy="62" r="11" fill="#fff"/><circle cx="74" cy="62" r="11" fill="#fff"/><circle class="pp" cx="46" cy="64" r="5"/><circle class="pp" cx="74" cy="64" r="5"/></g><ellipse class="mo" cx="60" cy="92" rx="9" ry="4"/></g></svg><div class="pet-spectrum" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="bub" id="bub"></div></div>
-<div class="np"><div class="c" id="npc"></div><div><b id="npt"></b><span id="npa"></span></div><time id="clk"></time></div>
+<div class="np"><div class="c" id="npc"></div><div><b id="npt"></b><span id="npa"></span></div><time id="clk"></time><div class="route-controls" role="group" aria-label="Controles ambientales"><button id="routePrev">Anterior</button><button id="routePause">Reproducir</button><button id="routeNext">Siguiente</button><button id="routeVoice" hidden>Voz</button></div></div>
 <div class="toast" id="toast"></div>
 <audio id="auraDemoAudio" src="./demo.wav" preload="none" loop></audio>
 
@@ -474,13 +488,13 @@ async function resolve(){
 }
 function setImg(b){if(S.img)URL.revokeObjectURL(S.img);S.img=b?URL.createObjectURL(b):null;S.iv=!!b&&b.type.startsWith('video');applyBg()}
 $('#pick').onclick=()=>$('#file').click();
-$('#file').onchange=async e=>{
-  const f=e.target.files[0];e.target.value='';if(!f)return;
+async function applyBackgroundFile(f){
   const k=target();
   P.cover=false;$('#useCover').checked=false;
   if(k=='all'||!S.id){await idb('put',f);setImg(f);save()}
   else{await idb('put',f,k);ens(k);save();await resolve();toast('Escena guardada')}
-};
+}
+$('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)await applyBackgroundFile(f)};
 $('#clear').onclick=async()=>{
   if(S.sk=='all'){await idb('del');setImg(null)}
   else{await idb('del',0,S.sk);delete M[S.sk];save();await resolve()}
@@ -579,7 +593,7 @@ function accent(url){
   i.src=url;
 }
 function setTrack(t,cover){
-  if(S.id===t.id)return;S.id=t.id;S.tr=t;S.dur=t.duration_ms/1e3;
+  if(S.id===t.id)return;S.id=t.id;S.tr=t;S.dur=t.duration_ms/1e3;document.dispatchEvent(new Event('aura-transport'));
   $('#ti').textContent=t.name;$('#ar').textContent=t.artists.map(a=>a.name).join(', ');$('#tot').textContent=fmt(S.dur);
   $('#npt').textContent=t.name;$('#npa').textContent=$('#ar').textContent;$('#npc').style.backgroundImage=cover?`url("${cover}")`:'';
   S.cover=cover||null;$('#cover').style.backgroundImage=cover?`url("${cover}")`:'linear-gradient(135deg,#6a5cff,#ff7ab8)';
@@ -587,9 +601,10 @@ function setTrack(t,cover){
   S.lines=[];S.plain=false;drawLyrics('Buscando la letra…');
   if(S.demo)demoLyrics();else if(localActive())showLocalLyrics();else getLyrics(t);
 }
-function setPlay(p){const was=S.play;S.play=p;mood();vplay();if(was&&!p&&S.id){clearTimeout(S._sl);S._sl=setTimeout(()=>{if(!S.play)say(pick(PH.sleep),5000)},6000)}$('#ico').innerHTML=p?'<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>':'<path d="M8 5v14l11-7z"/>'}
+function setPlay(p){const was=S.play;S.play=p;document.dispatchEvent(new Event('aura-transport'));mood();vplay();if(was&&!p&&S.id){clearTimeout(S._sl);S._sl=setTimeout(()=>{if(!S.play)say(pick(PH.sleep),5000)},6000)}$('#ico').innerHTML=p?'<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>':'<path d="M8 5v14l11-7z"/>'}
 function now(){if(!spotifyActive())return demoPlayer.currentTime;return S.play?Math.min(S.dur,S.pos+(performance.now()-S.t0)/1e3):S.pos}
 function tick(){
+  if(P.route&&document.body.classList.contains('amb')){setTimeout(tick,500);return}
   const p=now();
   $('#fill').style.width=(p/S.dur*100)+'%';$('#cur').textContent=fmt(p);
   if(!S.plain&&S.lines.length){
@@ -995,8 +1010,7 @@ $('#msz').value=P.msz||100;$('#msz').oninput=e=>{P.msz=+e.target.value;save();ms
 $('#men').value=P.men||'n';$('#men').onchange=e=>{P.men=e.target.value;save();mset()};
 $('#mpos').onclick=()=>{delete P.mx;delete P.my;save();mset()};
 $('#mpick').onclick=()=>$('#mfile').click();
-$('#mfile').onchange=async e=>{
-  const f=e.target.files[0];e.target.value='';if(!f)return;
+async function applyPetFile(f){
   const k=P.petMode==='image'||P.petMode==='character'?'all':target();
   if(k==='all'){
     await idb('put',f,'mascot');
@@ -1004,7 +1018,8 @@ $('#mfile').onchange=async e=>{
   }else{await idb('put',f,'ms:'+k);ens(k);M[k].ms=1}
   save();
   await resolve();toast('Mascota guardada');
-};
+}
+$('#mfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)await applyPetFile(f)};
 $('#mclr').onclick=async()=>{
   const k=P.petMode==='image'||P.petMode==='character'?'all':target();
   if(k=='all'){await idb('del',0,'mascot');P.petMode='character';$('#petMode').value='character'}else if(M[k]){await idb('del',0,'ms:'+k);M[k].ms=0;M[k].ch=null}
@@ -1089,7 +1104,7 @@ function setSource(source){
   sourceGeneration++;spotifyPollRevision++;
   transferPending=null;
   $('#auraSeekNotice').textContent='';
-  S.source=source;S.demo=source==='demo';
+  S.source=source;S.demo=source==='demo';S.id=null;document.dispatchEvent(new Event('aura-transport'));
   setConnectDevice(null);
   $('#auraSpotifyDevices').replaceChildren();
   if(spotifyWasPlaying&&source!=='spotify')toast('Spotify puede seguir sonando en su dispositivo.');
@@ -2071,6 +2086,7 @@ key=id;}
 async function init(){if(loading||renderer||failed)return;loading=true;try{T=await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js');renderer=new T.WebGLRenderer({alpha:true,antialias:true});renderer.setClearColor(0,0);renderer.domElement.className='aura3dCanvas';renderer.domElement.setAttribute('aria-hidden','true');host.appendChild(renderer.domElement);scene=new T.Scene();camera=new T.PerspectiveCamera(34,1,.1,30);camera.position.set(0,.12,5.2);scene.add(new T.HemisphereLight(0xe5f4ff,0x49305d,2.2));for(const [color,power,x,y,z] of [[0xffffff,3,3,4,5],[0x69bfff,2,-3,1,2],[0xb084ff,3,0,3,-3]]){const l=new T.DirectionalLight(color,power);l.position.set(x,y,z);scene.add(l);}renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();failed=true;fallback();status.textContent='WebGL interrumpido · modo 2.5D';});}catch(e){failed=true;fallback();status.textContent='3D no disponible · modo 2.5D';}finally{loading=false;}}
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 function tick(t){
+  if(P.route&&document.body.classList.contains('amb')){setTimeout(()=>requestAnimationFrame(tick),500);return}
   requestAnimationFrame(tick);
   if(document.hidden||host.hidden){fallback();return}
   const reduced=reducedMotion.matches;
@@ -2145,6 +2161,93 @@ choice.addEventListener('change',()=>{localStorage.setItem('aura3dQuality',choic
 })();
 
 </script>
+<script>
+(()=>{
+  const route=$('#routeMode'),voice=$('#routeVoice');
+  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  let listening=null,owned=false,lastTrack=null,lastSource=null;
+  route.checked=P.route===true;
+  function routeStyle(){
+    document.body.classList.toggle('aura-route',route.checked);
+  }
+  routeStyle();
+  route.onchange=()=>{P.route=route.checked;save();routeStyle()};
+  function stopVoice(){
+    const current=listening;listening=null;
+    if(current)current.abort();
+    voice.textContent='Voz';
+  }
+  function voiceAction(text){
+    const command=text.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[.,!?¿¡]/g,'').trim();
+    if(['siguiente','siguiente cancion'].includes(command))return 'next';
+    if(['anterior','cancion anterior','regresar'].includes(command))return 'previous';
+    if(['pausa','pausar'].includes(command))return 'pause';
+    if(['reproducir','continuar'].includes(command))return 'play';
+    return null;
+  }
+  function localAction(action){
+    if(spotifyActive()||!S.id)return;
+    if(action==='play'){if(demoPlayer.paused)playDemo();return}
+    if(action==='pause'){demoPlayer.pause();return}
+    if(action==='next'||action==='previous'){
+      const direction=action==='next'?1:-1;
+      if(localActive())stepQueue(direction);else seek(now()+5*direction);
+    }
+  }
+  voice.onclick=()=>{
+    if(!localActive()||!Recognition)return;
+    if(listening){stopVoice();return}
+    const generation=sourceGeneration;
+    const rec=new Recognition();listening=rec;
+    rec.lang='es-CR';rec.continuous=false;rec.interimResults=false;
+    rec.onresult=e=>{
+      if(listening!==rec||generation!==sourceGeneration||!localActive()||document.hidden)return;
+      const action=voiceAction(e.results[0][0].transcript);
+      if(action)localAction(action);else toast('Decí siguiente, anterior, pausa o continuar.');
+    };
+    rec.onerror=e=>{if(listening===rec&&e.error!=='aborted')toast(e.error==='not-allowed'?'El navegador no permitió usar el micrófono.':'No se pudo reconocer la orden.')};
+    rec.onend=()=>{if(listening===rec){listening=null;voice.textContent='Voz'}};
+    try{rec.start();voice.textContent='Escuchando…'}catch{stopVoice();toast('Voz no disponible ahora.')}
+  };
+  const actions={play:'play',pause:'pause',nexttrack:'next',previoustrack:'previous'};
+  function sync(){
+    if(lastSource!==S.source){stopVoice();lastSource=S.source}
+    voice.hidden=!Recognition||!localActive()||!P.routeVoice;
+    $('#routePause').textContent=S.play?'Pausar':'Reproducir';
+    $('#routePrev').textContent=S.demo?'−5 s':'Anterior';
+    $('#routeNext').textContent=S.demo?'+5 s':'Siguiente';
+    for(const id of ['routePrev','routeNext','routePause'])$('#'+id).disabled=!S.id;
+    const session=navigator.mediaSession;if(!session)return;
+    if(spotifyActive()||!S.id){
+      if(owned){
+        for(const name of Object.keys(actions))try{session.setActionHandler(name,null)}catch{}
+        session.metadata=null;session.playbackState='none';owned=false;lastTrack=null;
+      }
+      return;
+    }
+    if(!owned){
+      for(const [name,action] of Object.entries(actions))try{session.setActionHandler(name,()=>localAction(action))}catch{}
+      owned=true;
+    }
+    if(lastTrack!==S.id&&window.MediaMetadata){
+      session.metadata=new MediaMetadata({title:S.tr.name,artist:S.tr.artists.map(a=>a.name).join(', ')});
+      lastTrack=S.id;
+    }
+    session.playbackState=S.play?'playing':'paused';
+  }
+  const opt=$('#routeVoiceOpt');opt.checked=P.routeVoice===true;opt.disabled=!Recognition;
+  opt.onchange=()=>{P.routeVoice=opt.checked;save();stopVoice();sync()};
+  $('#routePrev').onclick=()=>$('#prev').click();
+  $('#routeNext').onclick=()=>$('#next').click();
+  $('#routePause').onclick=()=>$('#pp').click();
+  document.addEventListener('aura-transport',sync);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopVoice()});
+  window.addEventListener('pagehide',stopVoice);
+  sync();
+})();
+
+</script>
+<script src="./gallery.js" defer></script>
 <script src="./mobile.js" defer></script>
 </body>
 </html>
