@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Aura 4.12 · Cristal</title>
+<title>Aura 4.13 · Nebulosa</title>
 <meta name="theme-color" content="#100c19">
 <meta name="apple-mobile-web-app-title" content="Aura">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -326,8 +326,39 @@ body[data-lyric-neon]:not([data-lyric-neon="off"]) #lyr .l.on{color:var(--lyric-
 body.aura-oled.amb .np{background:#000;backdrop-filter:none;-webkit-backdrop-filter:none}
 @media(prefers-reduced-transparency:reduce){.amb .np{background:#171621;backdrop-filter:none;-webkit-backdrop-filter:none}}
 </style>
+<style>
+/* Neon ambient deck */
+.amb .np{isolation:isolate;background:radial-gradient(ellipse at 8% 0%,#15405299,transparent 60%),linear-gradient(110deg,#151924f7,#231a35f2 70%,#181427f5);border-color:#b5adff66;box-shadow:inset 0 1px #aff6ff38,0 6px 24px #05051166}
+.np #routePrev{color:#99f1ff;background:#163847;border-color:#63dbe878}
+.np #routeNext{color:#ffc9f5;background:#3d2543;border-color:#f291cc80}
+.np #routePause{color:#1d1831;background:linear-gradient(140deg,#b4fbff,#ded0ff 64%,#ffbde8);box-shadow:0 0 13px #bc92ff42}
+.np #routeVoice{color:#c1ffe1}
+.np .ambient-wave{display:none;pointer-events:none;width:100%;height:24px;overflow:visible}
+.np.in-orbit{grid-template-columns:auto minmax(0,1fr) auto;gap:3px 12px;padding-inline:16px;overflow:hidden}
+.np.in-orbit .route-controls{display:none}
+.np.in-orbit .ambient-track,.np.in-orbit #npc{animation:orbit-track .65s ease-out both}
+.np.in-orbit time{font-size:clamp(28px,5vw,52px);line-height:1.02;color:#f4efff;letter-spacing:-.045em;text-shadow:0 0 14px #c28aff55;animation:orbit-clock .72s cubic-bezier(.16,1,.3,1) both}
+.np.in-orbit .ambient-wave{display:block;grid-column:1/-1;background:radial-gradient(ellipse at 36% 65%,#4bbedd27,transparent 48%),radial-gradient(ellipse at 72% 55%,#e16ecc29,transparent 45%)}
+.np .ambient-wave path{fill:none;stroke:url(#orbit-spectrum);stroke-width:1.35;vector-effect:non-scaling-stroke}
+.np .ambient-wave path+path{opacity:.48;stroke-width:1}
+@keyframes orbit-track{from{transform:translateX(8px);opacity:.72}to{transform:none;opacity:1}}
+@keyframes orbit-clock{from{transform:translateX(22px) scale(.78);opacity:.62}to{transform:none;opacity:1}}
+@media(max-width:650px) and (min-height:421px),(max-width:479px){
+ .amb .np.in-orbit{grid-template-columns:40px minmax(0,1fr);column-gap:9px;row-gap:3px;padding:9px 12px 6px}
+ .np.in-orbit #npc{grid-column:1;grid-row:1}
+ .np.in-orbit .ambient-track{grid-column:2;grid-row:1}
+ .np.in-orbit .ambient-track b{-webkit-line-clamp:1}
+ .np.in-orbit time{grid-row:2;grid-column:1/-1;justify-self:start;margin:1px 0 0;font-size:clamp(32px,10vw,48px);transform-origin:left center}
+ .np.in-orbit time:empty{display:none}
+ .np.in-orbit .ambient-wave{height:20px}
+}
+@media(prefers-reduced-motion:reduce){.np.in-orbit :is(time,#npc,.ambient-track){animation:none}}
+body.aura-oled .np.in-orbit time{text-shadow:none}
+body.aura-oled .np .ambient-wave{display:none}
+@media(prefers-reduced-transparency:reduce){.amb .np{background:#191925}}
+</style>
 </head>
-<body data-aura-version="4.12.0"><div class="aura-brand"><span class="aura-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Aura</span></div>
+<body data-aura-version="4.13.0"><div class="aura-brand"><span class="aura-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Aura</span></div>
 <div class="bg" id="bg"></div><video id="bgv" muted loop playsinline autoplay></video><div class="veil"></div><div class="grain"></div>
 
 <button class="gear" id="gear" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
@@ -387,7 +418,7 @@ body.aura-oled.amb .np{background:#000;backdrop-filter:none;-webkit-backdrop-fil
   <label class="sw">Vista de ruta en modo ambiental<input type="checkbox" id="routeMode"></label>
   <label class="sw">Voz por toque para Mi música<input type="checkbox" id="routeVoiceOpt"></label>
   <small>El navegador puede procesar el audio en línea. Órdenes: siguiente, anterior, pausa y continuar.</small>
-  <label class="sw">Modo OLED ambiental<input type="checkbox" id="auraOled"></label><small id="auraWakeStatus" role="status">Pantalla activa: disponible según navegador.</small><label class="sw">Mostrar reloj en modo ambiental<input type="checkbox" id="clkOn"></label>
+  <label class="sw">Modo OLED ambiental<input type="checkbox" id="auraOled"></label><small id="auraWakeStatus" role="status">Pantalla activa: disponible según navegador.</small><label class="sw">Nebulosa al dejar de tocar la pantalla<input type="checkbox" id="ambientOrbit"></label><label class="sw">Mostrar reloj en modo ambiental<input type="checkbox" id="clkOn"></label>
 
   </div></details>
   <details class="aura-settings-group"><summary>Personalidad y privacidad</summary><div class="aura-settings-items">
@@ -474,7 +505,7 @@ body.aura-oled.amb .np{background:#000;backdrop-filter:none;-webkit-backdrop-fil
   <div class="row"><button class="btn p" id="dl">Descargar</button><button class="btn" id="sh">Compartir</button><button class="btn" id="mc">Cerrar</button></div></div></div>
 <div class="mas" id="mas" title="¡Tócame!"><svg viewBox="0 0 120 134" aria-hidden="true"><defs><radialGradient id="auraBody" cx="30%" cy="20%" r="85%"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="var(--a)"/><stop offset=".72" stop-color="var(--a)"/><stop offset="1" stop-color="#151226"/></radialGradient><linearGradient id="auraFoot" x2="0" y2="1"><stop stop-color="var(--a)"/><stop offset="1" stop-color="#171324"/></linearGradient></defs><ellipse class="sh" cx="60" cy="129" rx="36" ry="4"/><g class="bd"><ellipse class="ft" cx="42" cy="122" rx="13" ry="7"/><ellipse class="ft" cx="78" cy="122" rx="13" ry="7"/><path class="ar al" d="M20 80Q4 72 6 50"/><path class="ar arr" d="M100 80Q116 72 114 50"/><rect class="bo" x="14" y="20" width="92" height="100" rx="46"/><g class="ey"><circle cx="46" cy="62" r="11" fill="#fff"/><circle cx="74" cy="62" r="11" fill="#fff"/><circle class="pp" cx="46" cy="64" r="5"/><circle class="pp" cx="74" cy="64" r="5"/></g><ellipse class="mo" cx="60" cy="92" rx="9" ry="4"/></g></svg><div class="pet-spectrum" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="bub" id="bub"></div></div>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs><symbol id="ambient-prev" viewBox="0 0 24 24"><path d="M6 5v14m13-14L9 12l10 7z"/></symbol><symbol id="ambient-next" viewBox="0 0 24 24"><path d="M18 5v14M5 5l10 7-10 7z"/></symbol><symbol id="ambient-play" viewBox="0 0 24 24"><path d="M8 4.5v15l12-7.5z" fill="currentColor"/></symbol><symbol id="ambient-pause" viewBox="0 0 24 24"><path d="M8.5 5v14m7-14v14" stroke-width="4"/></symbol><symbol id="ambient-back" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 5v5h5"/><path d="M14 9h-4v3h2a2 2 0 1 1-2 3"/></symbol><symbol id="ambient-forward" viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7m1-12v5h-5"/><path d="M14 9h-4v3h2a2 2 0 1 1-2 3"/></symbol><symbol id="ambient-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v3m-3 0h6"/></symbol><symbol id="ambient-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></symbol></defs></svg>
-<div class="np"><div class="c" id="npc"></div><div class="ambient-track"><b id="npt"></b><span id="npa"></span></div><time id="clk"></time><div class="route-controls" role="group" aria-label="Controles ambientales"><button type="button" id="routePrev" aria-label="Canción anterior" title="Canción anterior"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ambient-prev"/></svg></button><button type="button" id="routePause" aria-label="Reproducir" title="Reproducir"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ambient-play"/></svg></button><button type="button" id="routeNext" aria-label="Canción siguiente" title="Canción siguiente"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ambient-next"/></svg></button><button type="button" id="routeVoice" aria-label="Activar voz" title="Activar voz" hidden><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ambient-mic"/></svg></button></div></div>
+<div class="np"><div class="c" id="npc"></div><div class="ambient-track"><b id="npt"></b><span id="npa"></span></div><time id="clk"></time><div class="route-controls" role="group" aria-label="Controles ambientales"><button type="button" id="routePrev" aria-label="Canción anterior" title="Canción anterior"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ambient-prev"/></svg></button><button type="button" id="routePause" aria-label="Reproducir" title="Reproducir"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ambient-play"/></svg></button><button type="button" id="routeNext" aria-label="Canción siguiente" title="Canción siguiente"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ambient-next"/></svg></button><button type="button" id="routeVoice" aria-label="Activar voz" title="Activar voz" hidden><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ambient-mic"/></svg></button></div><svg class="ambient-wave" aria-hidden="true" focusable="false" viewBox="0 0 400 36" preserveAspectRatio="none"><defs><linearGradient id="orbit-spectrum"><stop stop-color="#6ae8ff"/><stop offset=".52" stop-color="#bba2ff"/><stop offset="1" stop-color="#ff9ed9"/></linearGradient></defs><path d="M0 18Q70 7 140 18T280 18T420 18"/><path d="M0 18Q70 27 140 18T280 18T420 18"/></svg></div>
 <div class="toast" id="toast"></div>
 <audio id="auraDemoAudio" src="./demo.wav" preload="none" loop></audio>
 
@@ -2130,6 +2161,50 @@ if(id==='cat'){const curve=new T.CatmullRomCurve3([new T.Vector3(.55,-.45,-.35),
 key=id;}
 async function init(){if(loading||renderer||failed)return;loading=true;try{T=await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js');renderer=new T.WebGLRenderer({alpha:true,antialias:true});renderer.setClearColor(0,0);renderer.domElement.className='aura3dCanvas';renderer.domElement.setAttribute('aria-hidden','true');host.appendChild(renderer.domElement);scene=new T.Scene();camera=new T.PerspectiveCamera(34,1,.1,30);camera.position.set(0,.12,5.2);scene.add(new T.HemisphereLight(0xe5f4ff,0x49305d,2.2));for(const [color,power,x,y,z] of [[0xffffff,3,3,4,5],[0x69bfff,2,-3,1,2],[0xb084ff,3,0,3,-3]]){const l=new T.DirectionalLight(color,power);l.position.set(x,y,z);scene.add(l);}renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();failed=true;fallback();status.textContent='WebGL interrumpido · modo 2.5D';});}catch(e){failed=true;fallback();status.textContent='3D no disponible · modo 2.5D';}finally{loading=false;}}
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+
+/* Reuse the connected audio source. The visual pulse also works offline. */
+const ambientBar=document.querySelector('.np');
+const wavePaths=ambientBar.querySelectorAll('.ambient-wave path');
+const orbitOption=document.querySelector('#ambientOrbit');
+orbitOption.checked=P.ambientOrbit!==false;
+let waveTimer,phase=0;
+function paintWave(){
+  const input=demoSpectrum()||(analyser?{analyser,bins}:null);
+  let strength=.5;
+  if(input){
+    input.analyser.getByteFrequencyData(input.bins);
+    const count=Math.min(18,input.bins.length);
+    let total=0;
+    for(let i=0;i<count;i++)total+=input.bins[i];
+    strength=total/(count*255);
+  }
+  phase=(phase+.21+strength*.19)%(2*Math.PI);
+  wavePaths.forEach((path,layer)=>{
+    let line='';
+    for(let i=0;i<=64;i++){
+      const x=i/64,envelope=Math.sin(Math.PI*x);
+      const y=18+(3+strength*12)*envelope*Math.sin(x*15+phase+layer*2)*Math.cos(x*4-phase*.5);
+      line+=(i?' L':'M')+(400*x).toFixed(1)+' '+y.toFixed(1);
+    }
+    path.setAttribute('d',line);
+  });
+}
+function syncOrbit(){
+  const show=orbitOption.checked&&B.matches('.amb.idle:not(.aura-route)')&&!document.hidden&&!ambientBar.querySelector(':focus-visible');
+  ambientBar.classList.toggle('in-orbit',show);
+  const animate=show&&S.play&&!reducedMotion.matches&&!B.classList.contains('aura-oled');
+  if(animate&&!waveTimer){paintWave();waveTimer=setInterval(paintWave,125)}
+  if(!animate&&waveTimer){clearInterval(waveTimer);waveTimer=null}
+}
+orbitOption.onchange=()=>{P.ambientOrbit=orbitOption.checked;save();syncOrbit()};
+new MutationObserver(syncOrbit).observe(B,{attributes:true,attributeFilter:['class']});
+document.addEventListener('visibilitychange',syncOrbit);
+document.addEventListener('aura-transport',syncOrbit);
+ambientBar.addEventListener('focusin',syncOrbit);
+ambientBar.addEventListener('focusout',()=>queueMicrotask(syncOrbit));
+reducedMotion.addEventListener('change',syncOrbit);
+syncOrbit();
+
 function tick(t){
   if(P.route&&document.body.classList.contains('amb')){setTimeout(()=>requestAnimationFrame(tick),500);return}
   requestAnimationFrame(tick);
