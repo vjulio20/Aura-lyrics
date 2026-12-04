@@ -1,6 +1,6 @@
 const CACHE_PREFIX = 'aura-mobile:' + self.registration.scope + ':';
-const CACHE = CACHE_PREFIX + '4.15.1';
-const SHELL = ['./index.html','./mobile.js','./gallery.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./demo.wav'];
+const CACHE = CACHE_PREFIX + '4.15.1-avisos-1';
+const SHELL = ['./index.html','./avisos.html','./aura-pets.js','./mobile.js','./gallery.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./demo.wav'];
 const scope = self.registration.scope;
 const shellURLs = new Set(SHELL.map(path => new URL(path,scope).href));
 
@@ -22,7 +22,8 @@ self.addEventListener('fetch',event=>{
   if(request.method!=='GET')return;
   const url=new URL(request.url);
   if(url.origin!==self.location.origin||!url.href.startsWith(scope))return;
-  const indexURL=new URL('./index.html',scope).href;
+  const page=url.pathname===new URL('./avisos.html',scope).pathname?'./avisos.html':'./index.html';
+  const indexURL=new URL(page,scope).href;
   if(request.mode==='navigate'&&(url.pathname===new URL(scope).pathname||url.pathname===new URL(indexURL).pathname)){
     // Never cache a navigation response carrying OAuth or other query parameters.
     event.respondWith(fetch(request).catch(async()=>{
