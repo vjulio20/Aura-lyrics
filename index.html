@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Aura 4.15 · Karaoke Neón</title>
+<title>Aura 4.15.1 · Karaoke Neón</title>
 <meta name="theme-color" content="#100c19">
 <meta name="apple-mobile-web-app-title" content="Aura">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -369,11 +369,11 @@ body.aura-oled .np .ambient-wave{display:none}
   --karaoke-accent:var(--lyric-glow,#dcd7ee);
 }
 body:not(.sel) #lyr .l.on .karaoke-text{color:#dddbe5;text-shadow:0 1px 3px #000}
-.karaoke-text .sung{color:var(--karaoke-ink)}
+.karaoke-text .sung{color:#e5e2eb}
 .karaoke-text .singing{
   color:var(--karaoke-ink);
-  text-decoration:underline wavy var(--karaoke-accent);
-  text-decoration-thickness:.045em;text-underline-offset:.12em;
+  text-shadow:0 0 .12em var(--karaoke-accent);
+
 }
 body:not([data-lyric-neon="off"]) .karaoke-text .singing{
   text-shadow:0 0 .18em color-mix(in srgb,var(--karaoke-accent) 65%,transparent)
@@ -386,11 +386,11 @@ body:not([data-lyric-neon="off"]) .karaoke-text .singing{
   }
 }
 @media(prefers-reduced-motion:reduce),(forced-colors:active){
-  body:not([data-lyric-neon="off"]) .karaoke-text .singing{background-image:none;-webkit-text-fill-color:currentColor;text-shadow:none}
+  body:not([data-lyric-neon="off"]) .karaoke-text .singing{background-image:none;-webkit-text-fill-color:currentColor;color:var(--karaoke-accent);text-shadow:none}
 }
-@media(forced-colors:active){.karaoke-text .singing{text-decoration-color:currentColor}}
+@media(forced-colors:active){body .karaoke-text .singing{color:HighlightText;background-color:Highlight;forced-color-adjust:none;text-shadow:none}}
 </style></head>
-<body data-aura-version="4.15.0"><div class="aura-brand"><span class="aura-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Aura</span></div>
+<body data-aura-version="4.15.1"><div class="aura-brand"><span class="aura-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Aura</span></div>
 <div class="bg" id="bg"></div><video id="bgv" muted loop playsinline autoplay></video><div class="veil"></div><div class="grain"></div>
 
 <button class="gear" id="gear" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
