@@ -276,7 +276,7 @@ body[data-lyric-neon]:not([data-lyric-neon="off"]) #lyr .l.on{color:var(--lyric-
 @media(forced-colors:active){#lyr .l.on,#lyr .l .tr{text-shadow:none!important}}
 .amb .np,.amb.idle .np{pointer-events:auto;cursor:auto}
 .route-controls{display:flex;align-items:center;gap:6px}.route-controls button{min-height:48px;min-width:48px;border-radius:14px;border:1px solid #ffffff44;background:#26202f;color:white;padding:6px 12px;font:inherit}.route-controls button:disabled{opacity:.5}
-.amb.aura-route{background:#080910}.amb.aura-route :is(.bg,#bgv,.veil,.grain,.app,#mas){display:none!important}
+.amb.aura-route{background:#080910}.amb.aura-route:not(.aura-notices) :is(.bg,#bgv,.veil,.grain,.app,#mas){display:none!important}
 .amb.aura-route .np{top:50%;bottom:auto;transform:translateY(-50%);flex-wrap:wrap;justify-content:center}
 .amb.aura-route .route-controls{flex-basis:100%;justify-content:center}.amb.aura-route .route-controls button{min-height:58px}
 @media(max-width:650px){.amb .np{flex-wrap:wrap}.amb .np>div:nth-child(2){flex:1}.route-controls{flex-basis:100%;justify-content:center}.route-controls button{padding:6px 8px}}
@@ -396,8 +396,9 @@ body:not([data-lyric-neon="off"]) .karaoke-text .singing{
 body.amb .aura-space-link{visibility:hidden}
 @media(max-width:540px){.aura-space-link{position:fixed;top:calc(max(15px, env(safe-area-inset-top)) + 49px);left:clamp(20px,5vw,72px)}.aura-brand span:nth-child(2){display:none}}
 </style>
+<link rel="stylesheet" href="./avisos.css">
 </head>
-<body data-aura-version="4.15.1"><div class="aura-brand"><span class="aura-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Aura</span><a class="aura-space-link" href="./avisos.html">Avisos</a></div>
+<body data-aura-version="4.15.1"><div class="aura-brand"><span class="aura-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Aura</span><a class="aura-space-link" href="#avisos">Avisos</a></div>
 <div class="bg" id="bg"></div><video id="bgv" muted loop playsinline autoplay></video><div class="veil"></div><div class="grain"></div>
 
 <button class="gear" id="gear" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
@@ -520,6 +521,30 @@ body.amb .aura-space-link{visibility:hidden}
   </section>
   <section class="lyr" id="lyr"></section>
 </main>
+<section id="notice-view" aria-label="Avisos ambientales" hidden>
+  <div class="notice-content">
+    <div class="notice-stage">
+      <div class="notice-meta"><span id="notice-icon" aria-hidden="true"></span><span>Aviso activo</span></div>
+      <h1 id="notice-message" tabindex="-1" aria-live="polite"></h1>
+      <time id="notice-since"></time>
+    </div>
+    <details class="notice-options" open>
+      <summary>Cambiar aviso</summary>
+      <div class="notice-cards" aria-label="Tarjetas de aviso"></div>
+    </details>
+  </div>
+</section>
+<dialog id="notice-editor" class="aura-sources" aria-labelledby="notice-editor-title">
+  <header><h2 id="notice-editor-title">Aviso personalizado</h2></header>
+  <form>
+    <label for="notice-text">¿Qué querés mostrar?</label>
+    <input id="notice-text" maxlength="64" placeholder="Vuelvo a las 5" required>
+    <div class="row">
+      <button class="btn" type="button" data-close>Cancelar</button>
+      <button class="btn" type="submit">Mostrar aviso</button>
+    </div>
+  </form>
+</dialog>
 <dialog id="sharedGallery" class="aura-sources" aria-labelledby="galleryTitle">
   <header><h2 id="galleryTitle">Galería compartida</h2><form method="dialog"><button class="btn">Cerrar</button></form></header>
   <p id="galleryNotice" role="status"></p><div class="row"><button class="btn" id="galleryRefresh">Actualizar</button><a id="galleryContribute" class="btn" target="_blank" rel="noopener noreferrer" hidden>Aportar en GitHub ↗</a></div><div id="galleryItems"></div></dialog>
@@ -1120,7 +1145,6 @@ async function applyMascot(){
   ch=ch||P.ch||'blob';
   setChar(ch);$('#chs').value=ch;
   S.petSlot=b?'custom:'+slot:null;
-  AuraPets.remember(ch,b?slot:null);
   $('#petViewStatus').textContent=b?'En pantalla: tu imagen.':
     mode==='image'?'Subí una imagen para usarla. Mientras tanto se muestra el personaje.':
     'En pantalla: '+$('#chs').selectedOptions[0].textContent+'.';
@@ -2494,5 +2518,6 @@ choice.addEventListener('change',()=>{localStorage.setItem('aura3dQuality',choic
 </script>
 <script src="./gallery.js" defer></script>
 <script src="./mobile.js" defer></script>
+<script src="./avisos.js" defer></script>
 </body>
 </html>

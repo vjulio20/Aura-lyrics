@@ -11,52 +11,6 @@ const CH={
   ghost:AR+'<path class="bo" d="M14 120V64a46 46 0 0 1 92 0v56l-18-9-18 9-18-9-18 9-20-9z"/>'+EY+FC
 };
 
-const key = 'aura-mascota-activa-v1';
 const figure = id => Object.hasOwn(CH,id) ? CH[id] : CH.blob;
-function remember(character, slot) {
-  try {
-    localStorage.setItem(key,JSON.stringify({character,slot,updatedAt:Date.now()}));
-  } catch {}
-}
-function read() {
-  try {
-    const active = JSON.parse(localStorage.getItem(key));
-    const prefs = JSON.parse(localStorage.getItem('aura')) || {};
-    const slot = active?.slot ?? (prefs.petMode === 'image' ? 'mascot' : null);
-    return {
-      hidden:prefs.mas === false,
-      character:active?.character || prefs.ch || 'blob',
-      slot:prefs.petMode !== 'character' && typeof slot === 'string' &&
-        (slot === 'mascot' || slot.startsWith('ms:')) ? slot : null
-    };
-  } catch {
-    return {hidden:false,character:'blob',slot:null};
-  }
-}
-function readImage(slot) {
-  return new Promise(resolve => {
-    try {
-      const request = indexedDB.open('aura',1);
-      request.onupgradeneeded = () => request.result.createObjectStore('k');
-      request.onerror = () => resolve(null);
-      request.onsuccess = () => {
-        const db = request.result;
-        try {
-          const transaction = db.transaction('k','readonly');
-          const image = transaction.objectStore('k').get(slot);
-          image.onsuccess = () => resolve(image.result instanceof Blob ? image.result : null);
-          image.onerror = transaction.onabort = () => resolve(null);
-          transaction.oncomplete = () => db.close();
-          transaction.addEventListener('abort',() => db.close());
-        } catch {
-          db.close();
-          resolve(null);
-        }
-      };
-    } catch {
-      resolve(null);
-    }
-  });
-}
-globalThis.AuraPets = {key,figure,remember,read,readImage};
+globalThis.AuraPets = {figure};
 })();

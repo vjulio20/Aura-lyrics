@@ -1,6 +1,6 @@
 const CACHE_PREFIX = 'aura-mobile:' + self.registration.scope + ':';
-const CACHE = CACHE_PREFIX + '4.15.1-avisos-1';
-const SHELL = ['./index.html','./avisos.html','./aura-pets.js','./mobile.js','./gallery.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./demo.wav'];
+const CACHE = CACHE_PREFIX + '4.15.1-avisos-2';
+const SHELL = ['./index.html','./avisos.html','./aura-pets.js','./avisos.js','./avisos.css','./mobile.js','./gallery.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./demo.wav'];
 const scope = self.registration.scope;
 const shellURLs = new Set(SHELL.map(path => new URL(path,scope).href));
 
