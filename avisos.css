@@ -3,7 +3,7 @@ body.aura-notices .app { visibility: hidden; }
 body.aura-notices :is(#karaoke,#shr,.np) { display: none; }
 body.aura-notices .aura-space-link { visibility: visible; }
 body.aura-notices.amb.idle .aura-brand { visibility: hidden; }
-body.aura-notices.amb .notice-options { display: none; }
+body.aura-notices.amb.idle:not(:has(.notice-options :focus-visible)) .notice-options { display: none; }
 #notice-view {
   --notice-glow: var(--lyric-glow,var(--a));
   position: fixed;
@@ -75,3 +75,12 @@ body.aura-notices.amb.aura-oled #notice-message { text-shadow:none;animation:non
   #notice-message { font-size:clamp(2rem,5vw,3.75rem);margin-block:6px; }
 }
 @media(prefers-reduced-motion:reduce) { #notice-message.notice-change{animation:none} }
+
+.notice-actions { display:flex;flex-wrap:wrap;gap:8px;margin-top:10px; }
+.notice-actions :is(button,select) {
+  min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;
+  background:#181224;color:#f6f3ff;font:inherit;font-size:.88rem;
+}
+.notice-actions :is(button,select):hover { border-color:var(--notice-glow); }
+.notice-actions button:disabled { opacity:.55;cursor:default; }
+.notice-network { margin-top:9px;color:#e5dcee;font-size:.9rem; }
