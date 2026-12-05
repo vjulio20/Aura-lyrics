@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es-CR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#151020">
+<meta name="referrer" content="no-referrer">
+<title>Aura · Mando de avisos</title>
+<link rel="icon" href="./karaoke/icon-192.png">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:16px/1.45 system-ui,sans-serif;color:#fff5ff;background:#151020}
+body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at 50% 0%,#39245a,transparent 62%)}
+main{width:min(100% - 32px,480px);margin:auto;padding:24px 0 32px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:16px;font-weight:700}
+header img{border-radius:10px}
+h1,h2,p{margin:0}
+h1{font-size:1.25rem}
+h2{font-size:1.65rem;line-height:1.12;overflow-wrap:anywhere}
+.current{background:#211832;border:1px solid #9971da8a;border-radius:22px;padding:17px;margin-bottom:18px}
+.current p{margin-top:7px;color:#e2d5f4}
+label{display:block;margin:14px 0 7px;font-weight:650}
+fieldset{margin:16px 0 0;padding:0;border:0;min-width:0}
+legend{margin-bottom:7px;font-weight:650}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+button,input,select{font:inherit;color:inherit;border:1px solid #a28bc26b;border-radius:12px;background:#241a36}
+button{min-height:52px;padding:8px 10px;cursor:pointer}
+button:hover,button[aria-pressed="true"]{background:#3b285b;border-color:#c3a3f9}
+button:disabled{opacity:.55;cursor:default}
+input,select{width:100%;min-height:48px;padding:9px 12px}
+form button{margin-top:8px;width:100%;background:#d8baff;color:#221136;font-weight:700}
+form button:hover{background:#edddff}
+:focus-visible{outline:2px solid #dec6ff;outline-offset:3px}
+#clear{width:100%;margin-top:12px}
+#connection{margin-top:12px;color:#decfea}
+</style>
+<script src="./control-avisos.js" defer></script>
+</head>
+<body>
+<main>
+  <header><img src="./karaoke/icon-192.png" width="32" height="32" alt=""><h1>Mando de avisos</h1></header>
+  <section class="current" aria-label="Aviso en la pantalla" aria-live="polite">
+    <h2 id="active">Sin aviso activo</h2>
+    <p id="return" hidden></p>
+  </section>
+  <label for="duration">Duración del próximo aviso</label>
+  <select id="duration">
+    <option value="0">Sin límite</option><option value="15">15 minutos</option>
+    <option value="30">30 minutos</option><option value="60">1 hora</option>
+  </select>
+  <fieldset id="presets" disabled>
+    <legend>Enviar a la pantalla</legend>
+    <div class="grid">
+      <button type="button" value="cocina">Estoy en la cocina</button>
+      <button type="button" value="super">Salí al súper</button>
+      <button type="button" value="vuelvo">Vuelvo pronto</button>
+      <button type="button" value="ocupado">Estoy ocupado</button>
+    </div>
+  </fieldset>
+  <form id="custom">
+    <label for="text">Aviso personalizado</label>
+    <input id="text" maxlength="64" placeholder="Estoy en reunión" required>
+    <button type="submit" id="send" disabled>Enviar aviso</button>
+  </form>
+  <button type="button" id="clear" disabled>Retirar aviso</button>
+  <p id="connection" role="status">Conectando con Aura…</p>
+</main>
+</body>
+</html>
