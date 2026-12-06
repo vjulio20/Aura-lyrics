@@ -27,7 +27,7 @@
   addEventListener('offline',update);
   installed.addEventListener?.('change',update);
   if(location.protocol!=='file:'&&'serviceWorker' in navigator){
-    navigator.serviceWorker.register('../sw.js').then(()=>navigator.serviceWorker.ready)
+    navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready)
       .then(()=>{ready=true;update()})
       .catch(()=>{offline.textContent='El navegador no pudo preparar el modo sin conexión.'});
   }

@@ -1,18 +1,18 @@
-const CACHE_PREFIX = 'aura-screenpos:' + self.registration.scope + ':';
-const CACHE = CACHE_PREFIX + '4-ahorro1-galeria1';
-const SHELL = ['./index.html','./aura-pets.js','./avisos.js','./avisos.css','./karaoke/index.html','./karaoke/mobile.js','./karaoke/gallery.js','./manifest.webmanifest','./karaoke/icon-192.png','./karaoke/icon-512.png','./karaoke/demo.wav'];
-SHELL.push("./karaoke/galeria-config.json", ...["./karaoke/galeria/cute-burger-cat.jpg","./karaoke/galeria/cute-dino-chef-cooking-ramen-noodle.jpg","./karaoke/galeria/cute-dino-gaming.jpg","./karaoke/galeria/cute-dino-moon.jpg","./karaoke/galeria/cute-dino-tyrannosaur.jpg","./karaoke/galeria/cute-dino-working-laptop.jpg","./karaoke/galeria/dino-playing-skateboard.jpg","./karaoke/galeria/ilustracion-icono-vectorial-pollo.jpg","./karaoke/galeria/lindo-chef-dinosaurio-cocinando-fideos-ramen.jpg","./karaoke/galeria/lindo-dino-t-rex-tocando-guitarra.jpg","./karaoke/galeria/mascara-demonio-roja-ilustracion-mascara-kabuki_43623-1814.jpg"]);
+const CACHE_PREFIX = 'aura-mobile:' + self.registration.scope + ':';
+const CACHE = CACHE_PREFIX + '4.15.1-raiz-1';
+const SHELL = ['./index.html','./avisos.html','./control-avisos.html','./control-avisos.js','./aura-pets.js','./avisos.js','./avisos.css','./mobile.js','./gallery.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./demo.wav'];
+SHELL.push("./galeria-config.json", ...["./galeria/cute-burger-cat.jpg","./galeria/cute-dino-chef-cooking-ramen-noodle.jpg","./galeria/cute-dino-gaming.jpg","./galeria/cute-dino-moon.jpg","./galeria/cute-dino-tyrannosaur.jpg","./galeria/cute-dino-working-laptop.jpg","./galeria/dino-playing-skateboard.jpg","./galeria/ilustracion-icono-vectorial-pollo.jpg","./galeria/lindo-chef-dinosaurio-cocinando-fideos-ramen.jpg","./galeria/lindo-dino-t-rex-tocando-guitarra.jpg","./galeria/mascara-demonio-roja-ilustracion-mascara-kabuki_43623-1814.jpg"]);
 const scope = self.registration.scope;
 const shellURLs = new Set(SHELL.map(path => new URL(path,scope).href));
 
 self.addEventListener('install',event=>{
-  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)));
+  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting()));
 });
 
 self.addEventListener('activate',event=>{
   event.waitUntil((async()=>{
     const keys=await caches.keys();
-    await Promise.all(keys.filter(key=>key.startsWith(CACHE_PREFIX)&&key!==CACHE)
+    await Promise.all(keys.filter(key=>(key.startsWith(CACHE_PREFIX)||key.startsWith('aura-screenpos:'+scope+':'))&&key!==CACHE)
       .map(key=>caches.delete(key)));
     await self.clients.claim();
   })());
@@ -23,15 +23,15 @@ self.addEventListener('fetch',event=>{
   if(request.method!=='GET')return;
   const url=new URL(request.url);
   if(url.origin!==self.location.origin||!url.href.startsWith(scope))return;
-  const indexURL = new URL(url.pathname.endsWith('/') ? url.pathname + 'index.html' : url.pathname, scope).href;
-  const navigationPages = [new URL('./index.html',scope).href,new URL('./karaoke/index.html',scope).href];
-  if(request.mode==='navigate'&&navigationPages.includes(indexURL)){
+  const page=url.pathname===new URL('./avisos.html',scope).pathname?'./avisos.html':'./index.html';
+  const indexURL=new URL(page,scope).href;
+  if(request.mode==='navigate'&&(url.pathname===new URL(scope).pathname||url.pathname===new URL(indexURL).pathname)){
     // Never cache a navigation response carrying OAuth or other query parameters.
     event.respondWith(fetch(request).catch(async()=>{
       const cache=await caches.open(CACHE);
       return (await cache.match(indexURL))||Response.error();
     }));
-  }else if(url.href===new URL('./karaoke/demo.wav',scope).href){
+  }else if(url.href===new URL('./demo.wav',scope).href){
     event.respondWith(demoResponse(request,url.href));
   }else if(shellURLs.has(url.href)){
     event.respondWith(caches.open(CACHE).then(async cache=>(await cache.match(request))||fetch(request)));

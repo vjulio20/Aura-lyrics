@@ -9,9 +9,9 @@ const token = randomBytes(16).toString('hex');
 const port = Number(process.argv[2] || 4173);
 const types = {html:'text/html',js:'text/javascript',css:'text/css',jpg:'image/jpeg',png:'image/png',wav:'audio/wav',json:'application/json',webmanifest:'application/manifest+json'};
 const allowed = new Set([
-  ...["karaoke/galeria/cute-burger-cat.jpg","karaoke/galeria/cute-dino-chef-cooking-ramen-noodle.jpg","karaoke/galeria/cute-dino-gaming.jpg","karaoke/galeria/cute-dino-moon.jpg","karaoke/galeria/cute-dino-tyrannosaur.jpg","karaoke/galeria/cute-dino-working-laptop.jpg","karaoke/galeria/dino-playing-skateboard.jpg","karaoke/galeria/ilustracion-icono-vectorial-pollo.jpg","karaoke/galeria/lindo-chef-dinosaurio-cocinando-fideos-ramen.jpg","karaoke/galeria/lindo-dino-t-rex-tocando-guitarra.jpg","karaoke/galeria/mascara-demonio-roja-ilustracion-mascara-kabuki_43623-1814.jpg"],
-  'index.html','control-avisos.html','control-avisos.js','aura-pets.js','avisos.js','avisos.css','sw.js','manifest.webmanifest',
-  ...['index.html','mobile.js','gallery.js','galeria-config.json','demo.wav','icon-192.png','icon-512.png'].map(name => 'karaoke/' + name)
+  ...["galeria/cute-burger-cat.jpg","galeria/cute-dino-chef-cooking-ramen-noodle.jpg","galeria/cute-dino-gaming.jpg","galeria/cute-dino-moon.jpg","galeria/cute-dino-tyrannosaur.jpg","galeria/cute-dino-working-laptop.jpg","galeria/dino-playing-skateboard.jpg","galeria/ilustracion-icono-vectorial-pollo.jpg","galeria/lindo-chef-dinosaurio-cocinando-fideos-ramen.jpg","galeria/lindo-dino-t-rex-tocando-guitarra.jpg","galeria/mascara-demonio-roja-ilustracion-mascara-kabuki_43623-1814.jpg"],
+  'index.html','avisos.html','control-avisos.html','control-avisos.js','aura-pets.js','avisos.js','avisos.css','sw.js','manifest.webmanifest',
+  ...['index.html','mobile.js','gallery.js','galeria-config.json','demo.wav','icon-192.png','icon-512.png']
 ]);
 const ids = new Set(['cocina','super','vuelvo','ocupado','custom','none']);
 let revision = 0;
@@ -77,7 +77,7 @@ server.listen(port,'0.0.0.0',() => {
   const addresses = Object.values(networkInterfaces()).flat().filter(item => item?.family === 'IPv4' && !item.internal);
   function printLinks(host) {
     const base = 'http://' + host + ':' + actualPort;
-    console.log('Pantalla: ' + base + '/karaoke/index.html#avisos/' + token);
+    console.log('Pantalla: ' + base + '/index.html#avisos/' + token);
     console.log('Mando:    ' + base + '/control-avisos.html#' + token);
   }
   console.log('Conectá la pantalla y el teléfono a la misma red Wi-Fi.');
