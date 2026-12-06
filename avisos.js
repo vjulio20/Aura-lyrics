@@ -95,7 +95,7 @@
       react();
     }
   }
-  function remoteNote(text) { remoteStatus.textContent = text; }
+  function remoteNote(text) { if(remoteStatus.textContent!==text)remoteStatus.textContent=text; }
   async function sync(method,notice) {
     const response = await fetch(endpoint,{
       method,cache:'no-store',signal:AbortSignal.timeout(5000),
@@ -120,8 +120,10 @@
       finally { pending--; }
     });
   }
+  let polling=false;
   async function poll() {
-    if (pending) return;
+    if (pending || polling || document.hidden) return;
+    polling=true;
     const previous = revision;
     try {
       const result = await sync('GET');
@@ -134,6 +136,7 @@
       write(key,state);
       render(true);
     } catch { if (!pending) remoteNote('Esperando conexión con la pantalla'); }
+    finally { polling=false; }
   }
   function select(id,custom = '') {
     apply({id,custom,since:Date.now(),until:null});
@@ -229,6 +232,7 @@
   });
   document.addEventListener('visibilitychange',() => {
     if (!document.hidden && active) render();
+    if (!document.hidden && token) poll();
   });
   showRoute();
   if (token) {

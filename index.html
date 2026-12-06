@@ -6,7 +6,7 @@
 <title>Aura 4.15.1 · Karaoke Neón</title>
 <meta name="theme-color" content="#100c19">
 <meta name="apple-mobile-web-app-title" content="Aura">
-<link rel="manifest" href="./manifest.webmanifest">
+<link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="./icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Fraunces:opsz,wght@9..144,500..800&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
@@ -362,7 +362,7 @@ body.aura-oled .np .ambient-wave{display:none}
 .gear.karaoke-toggle[aria-pressed="true"]{background:#223542;color:#afffec;border-color:#85f5e2;box-shadow:0 0 12px #60ffe230}
 .gear.karaoke-toggle:focus-visible{outline:2px solid #96ffef;outline-offset:2px}
 .aura-route.amb .karaoke-toggle{display:none}
-@media(max-width:365px){.aura-brand span:last-child{display:none}}
+@media(max-width:365px){.aura-brand span:nth-child(2){display:none}}
 /* Keep word cues inline so wrapped lyrics retain their original typography. */
 .karaoke-text{
   --karaoke-ink:var(--lyric-core,#faf8ff);
@@ -390,16 +390,16 @@ body:not([data-lyric-neon="off"]) .karaoke-text .singing{
 }
 @media(forced-colors:active){body .karaoke-text .singing{color:HighlightText;background-color:Highlight;forced-color-adjust:none;text-shadow:none}}
 </style><style>
-.aura-space-link{pointer-events:auto;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid #ffffff30;border-radius:99px;background:#181224e8;color:#f8f4ff;font:650 .875rem/1 system-ui,sans-serif;letter-spacing:0;text-decoration:none;text-shadow:none}
+.aura-space-link{pointer-events:auto;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid #ffffff30;border-radius:99px;background:#181224d9;color:#f8f4ff;font:650 .875rem/1 system-ui,sans-serif;letter-spacing:0;text-decoration:none;text-shadow:none}
 .aura-space-link:hover{background:#322442}
 .aura-space-link:focus-visible{outline:2px solid #dbc6ff;outline-offset:3px}
 body.amb .aura-space-link{visibility:hidden}
-@media(max-width:540px){.aura-space-link{position:fixed;top:calc(max(15px, env(safe-area-inset-top)) + 49px);left:clamp(20px,5vw,72px)}.aura-brand span:nth-child(2){display:none}}
+@media(max-width:540px){.aura-space-link{position:fixed;top:calc(max(15px, env(safe-area-inset-top)) + 49px);left:clamp(20px,5vw,72px)}}
 </style>
-<link rel="stylesheet" href="./avisos.css">
-</head>
+<link rel="stylesheet" href="../avisos.css">
+<style>body.aura-saving :is(.grain,.pet-spectrum){display:none!important}body.aura-saving #mas,body.aura-saving #mas *{animation-play-state:paused!important}body.aura-saving.amb .np{backdrop-filter:none;-webkit-backdrop-filter:none;background:#181726}</style></head>
 <body data-aura-version="4.15.1"><div class="aura-brand"><span class="aura-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Aura</span><a class="aura-space-link" href="#avisos">Avisos</a></div>
-<div class="bg" id="bg"></div><video id="bgv" muted loop playsinline autoplay></video><div class="veil"></div><div class="grain"></div>
+<div class="bg" id="bg"></div><video id="bgv" muted loop playsinline preload="metadata"></video><div class="veil"></div><div class="grain"></div>
 
 <button class="gear" id="gear" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
 
@@ -459,7 +459,7 @@ body.amb .aura-space-link{visibility:hidden}
   <label class="sw">Vista de ruta en modo ambiental<input type="checkbox" id="routeMode"></label>
   <label class="sw">Voz por toque para Mi música<input type="checkbox" id="routeVoiceOpt"></label>
   <small>El navegador puede procesar el audio en línea. Órdenes: siguiente, anterior, pausa y continuar.</small>
-  <label class="sw">Modo OLED ambiental<input type="checkbox" id="auraOled"></label><small id="auraWakeStatus" role="status">Pantalla activa: disponible según navegador.</small><label class="sw">Nebulosa al dejar de tocar la pantalla<input type="checkbox" id="ambientOrbit"></label><label class="sw">Mostrar reloj en modo ambiental<input type="checkbox" id="clkOn"></label>
+  <label>Consumo visual<select id="powerMode"><option value="auto">Automático · ahorro en móvil</option><option value="low">Ahorro siempre</option><option value="full">Efectos completos</option></select></label><label class="sw">Mantener pantalla encendida en modo ambiente<input type="checkbox" id="keepAwake"></label><label class="sw">Modo OLED ambiental<input type="checkbox" id="auraOled"></label><small id="auraWakeStatus" role="status">Pantalla activa: disponible según navegador.</small><label class="sw">Nebulosa al dejar de tocar la pantalla<input type="checkbox" id="ambientOrbit"></label><label class="sw">Mostrar reloj en modo ambiental<input type="checkbox" id="clkOn"></label>
 
   </div></details>
   <details class="aura-settings-group"><summary>Personalidad y privacidad</summary><div class="aura-settings-items">
@@ -587,7 +587,7 @@ body.amb .aura-space-link{visibility:hidden}
 <div class="toast" id="toast"></div>
 <audio id="auraDemoAudio" src="./demo.wav" preload="none" loop></audio>
 
-<script src="./aura-pets.js"></script>
+<script src="../aura-pets.js"></script>
 <script>
 const $=s=>document.querySelector(s), R=document.documentElement;
 const RU=location.origin+location.pathname;
@@ -602,7 +602,25 @@ const fmt=s=>{s=Math.max(0,s|0);return (s/60|0)+':'+String(s%60).padStart(2,'0')
 const db=new Promise(r=>{try{const q=indexedDB.open('aura',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch{r(null)}});
 const idb=async(m,v,k='bg')=>{const d=await db;if(!d)return;return new Promise(r=>{try{const o=d.transaction('k',m=='get'?'readonly':'readwrite').objectStore('k');const q=m=='get'?o.get(k):m=='put'?o.put(v,k):o.delete(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r()}catch{r()}})};
 const cur=()=>M[S.sk]||P;
-function vplay(){const v=$('#bgv');if(v.dataset.u){if(S.id&&!S.play)v.pause();else v.play().catch(()=>{})}}
+const mobileDisplay=matchMedia('(pointer: coarse), (max-width: 700px)');
+const powerMode=$('#powerMode');
+powerMode.value=P.visualPower||'auto';
+function updatePower(){
+  const saving=powerMode.value==='low'||(powerMode.value==='auto'&&mobileDisplay.matches);
+  document.body.classList.toggle('aura-saving',saving);
+  vplay();
+}
+function vplay(){
+  const video=$('#bgv');
+  if(!video.dataset.u)return;
+  if(document.hidden||document.body.matches('.aura-saving,.amb.aura-oled,.amb.aura-route:not(.aura-notices)')||(S.id&&!S.play))video.pause();
+  else if(video.paused)video.play().catch(()=>{});
+}
+powerMode.onchange=()=>{P.visualPower=powerMode.value;save();updatePower()};
+mobileDisplay.addEventListener('change',updatePower);
+document.addEventListener('visibilitychange',vplay);
+new MutationObserver(vplay).observe(document.body,{attributes:true,attributeFilter:['class']});
+updatePower();
 const FF={o:'Outfit',i:'Inter',g:'"Space Grotesk"',b:'"Bricolage Grotesque"',f:'Fraunces',m:'"Space Mono"'};
 const target=()=>{const sc=$('#scope').value;return sc=='all'||!S.id?'all':sc=='ctx'&&S.ctx?'cx:'+S.ctx:'tr:'+S.id};
 function edit(o){
@@ -825,10 +843,14 @@ function setTrack(t,cover){
 }
 function setPlay(p){const was=S.play;S.play=p;document.dispatchEvent(new Event('aura-transport'));mood();vplay();if(was&&!p&&S.id){clearTimeout(S._sl);S._sl=setTimeout(()=>{if(!S.play)say(pick(PH.sleep),5000)},6000)}$('#ico').innerHTML=p?'<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>':'<path d="M8 5v14l11-7z"/>'}
 function now(){if(!spotifyActive())return demoPlayer.currentTime;return S.play?Math.min(S.dur,S.pos+(performance.now()-S.t0)/1e3):S.pos}
+let lyricsTimer;
 function tick(){
-  if(P.route&&document.body.classList.contains('amb')){setTimeout(tick,500);return}
+  clearTimeout(lyricsTimer);
+  if(document.hidden||document.body.matches('.aura-notices,.amb.aura-route'))return;
   const p=now();
-  $('#fill').style.width=(p/S.dur*100)+'%';$('#cur').textContent=fmt(p);
+  const percent=Number((100*p/S.dur).toFixed(2))+'%', time=fmt(p);
+  if($('#fill').style.width!==percent)$('#fill').style.width=percent;
+  if($('#cur').textContent!==time)$('#cur').textContent=time;
   if(!S.plain&&S.lines.length){
     const k=lastAt(S.lines,P.karaoke?p:p+.2);
     if(P.karaoke||karaokeRow)followKaraoke(k,p);
@@ -836,7 +858,7 @@ function tick(){
       for(let i=0;i<els.length;i++)els[i].className='l'+(i==k?' on':Math.abs(i-k)==1?' n':'')+(S.pk.has(i)?' pk':'');
       if(k>=0&&els[k]&&!S.sel)$('#lyr').scrollTo({top:els[k].offsetTop-$('#lyr').clientHeight/2+els[k].clientHeight/2,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
   }
-  requestAnimationFrame(tick);
+  lyricsTimer=setTimeout(tick,S.play?(P.karaoke?80:180):750);
 }
 
 /* ---------- controles ---------- */
@@ -908,7 +930,31 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
 /* ---------- modo ambiental ---------- */
 let wl,it;
 const B=document.body,idle=()=>{B.classList.remove('idle');clearTimeout(it);if(B.classList.contains('amb'))it=setTimeout(()=>B.classList.add('idle'),3000)};
-const lock=async()=>{const el=$('#auraWakeStatus');if(document.hidden||!B.classList.contains('amb'))return;try{if(wl&&!wl.released)return;wl=await navigator.wakeLock.request('screen');el.textContent='Pantalla activa mientras Aura esté visible.';wl.addEventListener('release',()=>el.textContent='Pantalla activa: liberada por el sistema.')}catch{el.textContent='Pantalla activa no disponible en este navegador o contexto.'}};
+const awake=$('#keepAwake'), wakeStatus=$('#auraWakeStatus');
+awake.checked=P.keepAwake!==false;
+const wantsLock=()=>awake.checked&&!document.hidden&&B.classList.contains('amb');
+let requestingLock=false;
+async function lock(){
+  if(!wantsLock()){
+    if(wl&&!wl.released)await wl.release().catch(()=>{});
+    if(!awake.checked)wakeStatus.textContent='Se usa el tiempo de bloqueo del teléfono.';
+    return;
+  }
+  if(requestingLock||(wl&&!wl.released))return;
+  requestingLock=true;
+  try{
+    const handle=await navigator.wakeLock.request('screen');
+    if(!wantsLock()){await handle.release();return}
+    wl=handle;
+    wakeStatus.textContent='Pantalla activa mientras Aura esté visible.';
+    handle.addEventListener('release',()=>{
+      if(wl===handle){wl=null;wakeStatus.textContent=awake.checked?'Pantalla liberada por el sistema.':'Se usa el tiempo de bloqueo del teléfono.'}
+    });
+  }catch{wakeStatus.textContent='Pantalla activa no disponible en este navegador.'}
+  finally{requestingLock=false}
+}
+awake.onchange=()=>{P.keepAwake=awake.checked;save();lock()};
+if(!awake.checked)lock();
 async function amb(on){
   B.classList.toggle('amb',on);$('#amb').classList.toggle('on',on);$('#sheet').classList.remove('open');
   if(on){try{await document.documentElement.requestFullscreen()}catch{}lock();idle();toast('Toca la pantalla para ver los controles')}
@@ -1789,7 +1835,9 @@ function hero(){
 }
 
 /* ---------- inicio ---------- */
-requestAnimationFrame(tick);
+document.addEventListener('visibilitychange',tick);
+new MutationObserver(tick).observe(document.body,{attributes:true,attributeFilter:['class']});
+tick();
 setInterval(poll,6000);
 if(navigator.onLine&&S.cid&&(localStorage.tok||/[?&](?:code|error)=/.test(location.search)))openSpotify();
 else hero();
@@ -2342,9 +2390,9 @@ function paintWave(){
   });
 }
 function syncOrbit(){
-  const show=orbitOption.checked&&B.matches('.amb.idle:not(.aura-route)')&&!document.hidden&&!ambientBar.querySelector(':focus-visible');
+  const show=orbitOption.checked&&B.matches('.amb.idle:not(.aura-route):not(.aura-notices)')&&!document.hidden&&!ambientBar.querySelector(':focus-visible');
   ambientBar.classList.toggle('in-orbit',show);
-  const animate=show&&S.play&&!reducedMotion.matches&&!B.classList.contains('aura-oled');
+  const animate=show&&S.play&&!reducedMotion.matches&&!B.matches('.aura-oled,.aura-saving');
   if(animate&&!waveTimer){paintWave();waveTimer=setInterval(paintWave,125)}
   if(!animate&&waveTimer){clearInterval(waveTimer);waveTimer=null}
 }
@@ -2357,10 +2405,18 @@ ambientBar.addEventListener('focusout',()=>queueMicrotask(syncOrbit));
 reducedMotion.addEventListener('change',syncOrbit);
 syncOrbit();
 
+let petFrame;
+function schedulePet(){
+  cancelAnimationFrame(petFrame);
+  if(document.hidden||host.hidden||document.body.matches('.aura-saving,.amb.aura-oled,.amb.aura-route:not(.aura-notices)')){
+    if(host.classList.contains('aura-real3d'))fallback();
+    if(host.dataset.spectrum==='on')host.dataset.spectrum='off';
+    return;
+  }
+  petFrame=requestAnimationFrame(tick);
+}
 function tick(t){
-  if(P.route&&document.body.classList.contains('amb')){setTimeout(()=>requestAnimationFrame(tick),500);return}
-  requestAnimationFrame(tick);
-  if(document.hidden||host.hidden){fallback();return}
+  petFrame=requestAnimationFrame(tick);
   const reduced=reducedMotion.matches;
   const playing=host.classList.contains('dance');
   const low=choice.value==='low'||(choice.value==='auto'&&matchMedia('(max-width: 700px)').matches);
@@ -2429,7 +2485,12 @@ function tick(t){
   const message=(isImage?'Relieve 3D de tu imagen':'Personaje 3D activo')+(low?' · Eco':'');
   if(status.textContent!==message)status.textContent=message;
 }
-choice.addEventListener('change',()=>{localStorage.setItem('aura3dQuality',choice.value);if(choice.value==='off'){fallback();disposeModel();status.textContent='Modo 2.5D';}});requestAnimationFrame(tick);
+choice.addEventListener('change',()=>{localStorage.setItem('aura3dQuality',choice.value);if(choice.value==='off'){fallback();disposeModel();status.textContent='Modo 2.5D';}});
+document.addEventListener('visibilitychange',schedulePet);
+const petVisibility=new MutationObserver(schedulePet);
+petVisibility.observe(document.body,{attributes:true,attributeFilter:['class']});
+petVisibility.observe(host,{attributes:true,attributeFilter:['hidden']});
+schedulePet();
 })();
 
 </script>
@@ -2531,6 +2592,6 @@ choice.addEventListener('change',()=>{localStorage.setItem('aura3dQuality',choic
 </script>
 <script src="./gallery.js" defer></script>
 <script src="./mobile.js" defer></script>
-<script src="./avisos.js" defer></script>
+<script src="../avisos.js" defer></script>
 </body>
 </html>

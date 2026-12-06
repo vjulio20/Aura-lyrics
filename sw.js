@@ -1,6 +1,6 @@
-const CACHE_PREFIX = 'aura-mobile:' + self.registration.scope + ':';
-const CACHE = CACHE_PREFIX + '4.15.1-avisos-3';
-const SHELL = ['./index.html','./avisos.html','./aura-pets.js','./avisos.js','./avisos.css','./mobile.js','./gallery.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./demo.wav'];
+const CACHE_PREFIX = 'aura-screenpos:' + self.registration.scope + ':';
+const CACHE = CACHE_PREFIX + '4-ahorro1';
+const SHELL = ['./index.html','./aura-pets.js','./avisos.js','./avisos.css','./karaoke/index.html','./karaoke/mobile.js','./karaoke/gallery.js','./manifest.webmanifest','./karaoke/icon-192.png','./karaoke/icon-512.png','./karaoke/demo.wav'];
 const scope = self.registration.scope;
 const shellURLs = new Set(SHELL.map(path => new URL(path,scope).href));
 
@@ -22,15 +22,15 @@ self.addEventListener('fetch',event=>{
   if(request.method!=='GET')return;
   const url=new URL(request.url);
   if(url.origin!==self.location.origin||!url.href.startsWith(scope))return;
-  const page=url.pathname===new URL('./avisos.html',scope).pathname?'./avisos.html':'./index.html';
-  const indexURL=new URL(page,scope).href;
-  if(request.mode==='navigate'&&(url.pathname===new URL(scope).pathname||url.pathname===new URL(indexURL).pathname)){
+  const indexURL = new URL(url.pathname.endsWith('/') ? url.pathname + 'index.html' : url.pathname, scope).href;
+  const navigationPages = [new URL('./index.html',scope).href,new URL('./karaoke/index.html',scope).href];
+  if(request.mode==='navigate'&&navigationPages.includes(indexURL)){
     // Never cache a navigation response carrying OAuth or other query parameters.
     event.respondWith(fetch(request).catch(async()=>{
       const cache=await caches.open(CACHE);
       return (await cache.match(indexURL))||Response.error();
     }));
-  }else if(url.href===new URL('./demo.wav',scope).href){
+  }else if(url.href===new URL('./karaoke/demo.wav',scope).href){
     event.respondWith(demoResponse(request,url.href));
   }else if(shellURLs.has(url.href)){
     event.respondWith(caches.open(CACHE).then(async cache=>(await cache.match(request))||fetch(request)));

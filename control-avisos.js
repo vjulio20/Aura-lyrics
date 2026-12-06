@@ -49,7 +49,7 @@
   }
 
   async function refresh() {
-    if (receiving || sending) return;
+    if (document.hidden || receiving || sending) return;
     receiving = true;
     try {
       await exchange('GET');
