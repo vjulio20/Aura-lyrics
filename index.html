@@ -1270,14 +1270,23 @@ $('#mpos').onclick=()=>{delete P.mx;delete P.my;save();mset()};
 $('#mpick').onclick=()=>$('#mfile').click();
 async function applyPetFile(f){
   const k=P.petMode==='image'||P.petMode==='character'?'all':target();
+  const slot=k==='all'?'mascot':'ms:'+k;
+  const database=await db;
+  if(!database)throw Error('Aura necesita almacenamiento local para guardar la mascota.');
+  await new Promise((resolve,reject)=>{
+    const tx=database.transaction('k','readwrite');
+    tx.oncomplete=resolve;
+    tx.onabort=()=>reject(Error('Aura no pudo guardar la mascota. Revisá el espacio disponible.'));
+    tx.objectStore('k').put(f,slot);
+  });
+  P.mas=true;$('#masOn').checked=true;mood();
   if(k==='all'){
-    await idb('put',f,'mascot');
     P.petMode='image';$('#petMode').value='image';
-  }else{await idb('put',f,'ms:'+k);ens(k);M[k].ms=1}
+  }else{ens(k);M[k].ms=1}
   save();
   await resolve();toast('Mascota guardada');
 }
-$('#mfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)await applyPetFile(f)};
+$('#mfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)try{await applyPetFile(f)}catch(error){toast(error.message)}};
 $('#mclr').onclick=async()=>{
   const k=P.petMode==='image'||P.petMode==='character'?'all':target();
   if(k=='all'){await idb('del',0,'mascot');P.petMode='character';$('#petMode').value='character'}else if(M[k]){await idb('del',0,'ms:'+k);M[k].ms=0;M[k].ch=null}

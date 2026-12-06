@@ -7,8 +7,9 @@ import { fileURLToPath } from 'node:url';
 const root = new URL('./',import.meta.url);
 const token = randomBytes(16).toString('hex');
 const port = Number(process.argv[2] || 4173);
-const types = {html:'text/html',js:'text/javascript',css:'text/css',png:'image/png',wav:'audio/wav',json:'application/json',webmanifest:'application/manifest+json'};
+const types = {html:'text/html',js:'text/javascript',css:'text/css',jpg:'image/jpeg',png:'image/png',wav:'audio/wav',json:'application/json',webmanifest:'application/manifest+json'};
 const allowed = new Set([
+  ...["karaoke/galeria/cute-burger-cat.jpg","karaoke/galeria/cute-dino-chef-cooking-ramen-noodle.jpg","karaoke/galeria/cute-dino-gaming.jpg","karaoke/galeria/cute-dino-moon.jpg","karaoke/galeria/cute-dino-tyrannosaur.jpg","karaoke/galeria/cute-dino-working-laptop.jpg","karaoke/galeria/dino-playing-skateboard.jpg","karaoke/galeria/ilustracion-icono-vectorial-pollo.jpg","karaoke/galeria/lindo-chef-dinosaurio-cocinando-fideos-ramen.jpg","karaoke/galeria/lindo-dino-t-rex-tocando-guitarra.jpg","karaoke/galeria/mascara-demonio-roja-ilustracion-mascara-kabuki_43623-1814.jpg"],
   'index.html','control-avisos.html','control-avisos.js','aura-pets.js','avisos.js','avisos.css','sw.js','manifest.webmanifest',
   ...['index.html','mobile.js','gallery.js','galeria-config.json','demo.wav','icon-192.png','icon-512.png'].map(name => 'karaoke/' + name)
 ]);

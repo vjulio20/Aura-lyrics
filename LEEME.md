@@ -1,4 +1,4 @@
-# Aura 4.14 · Karaoke
+# Aura 4.15.1 · Karaoke Neón
 
 Publicá el contenido de esta carpeta en la misma dirección HTTPS que tu versión anterior. Si Aura ya estaba abierta, cerrá sus ventanas y volvé a abrirla. Spotify Connect requiere una cuenta y un dispositivo compatibles. La demo funciona sin cuenta y se puede abrir sin conexión tras preparar el modo sin conexión.
 
@@ -33,3 +33,5 @@ La consulta requiere conexión, usa la API pública de GitHub sin credenciales y
 ## Karaoke
 
 Tocá el micrófono de la barra superior para seguir el verso palabra por palabra. La demo y los archivos con tiempos por verso usan una guía aproximada. Los archivos LRC con marcas internas de tiempo usan sus tiempos originales. Tocá de nuevo para volver a la vista habitual.
+
+El color del karaoke se elige en Ajustes → Neón del verso activo. Aurora, Violeta y Ámbar iluminan la palabra mientras se canta. Clásico destaca la palabra activa con un brillo blanco suave. Con movimiento reducido, el indicador cambia de palabra sin barrido.
