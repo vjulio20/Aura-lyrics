@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'aura-mobile:' + self.registration.scope + ':';
-const CACHE = CACHE_PREFIX + '4.15.1-raiz-1-reloj1';
+const CACHE = CACHE_PREFIX + '4.15.1-raiz-1-reloj1-minutos1';
 const SHELL = ['./index.html','./avisos.html','./control-avisos.html','./control-avisos.js','./aura-pets.js','./avisos.js','./avisos.css','./mobile.js','./gallery.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./demo.wav'];
 SHELL.push("./galeria-config.json", ...["./galeria/cute-burger-cat.jpg","./galeria/cute-dino-chef-cooking-ramen-noodle.jpg","./galeria/cute-dino-gaming.jpg","./galeria/cute-dino-moon.jpg","./galeria/cute-dino-tyrannosaur.jpg","./galeria/cute-dino-working-laptop.jpg","./galeria/dino-playing-skateboard.jpg","./galeria/ilustracion-icono-vectorial-pollo.jpg","./galeria/lindo-chef-dinosaurio-cocinando-fideos-ramen.jpg","./galeria/lindo-dino-t-rex-tocando-guitarra.jpg","./galeria/mascara-demonio-roja-ilustracion-mascara-kabuki_43623-1814.jpg"]);
 const scope = self.registration.scope;

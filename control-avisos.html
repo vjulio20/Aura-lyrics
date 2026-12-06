@@ -46,8 +46,9 @@ form button:hover{background:#edddff}
   <label for="duration">Duración del próximo aviso</label>
   <select id="duration">
     <option value="0">Sin límite</option><option value="watch">Cronómetro</option><option value="15">15 minutos</option>
-    <option value="30">30 minutos</option><option value="60">1 hora</option>
+    <option value="30">30 minutos</option><option value="60">1 hora</option><option value="custom">Personalizada…</option>
   </select>
+  <div id="custom-minutes" hidden><label>Minutos <input type="number" min="1" max="1440" step="1" inputmode="numeric" required placeholder="45" aria-label="Duración en minutos"></label></div>
   <fieldset id="presets" disabled>
     <legend>Enviar a la pantalla</legend>
     <div class="grid">

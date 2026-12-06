@@ -538,8 +538,9 @@ body.amb .aura-space-link{visibility:hidden}
           <option value="0">Sin límite</option>
           <option value="15">15 minutos</option>
           <option value="30">30 minutos</option>
-          <option value="60">1 hora</option>
+          <option value="60">1 hora</option><option value="custom">Personalizada…</option>
         </select>
+        <form data-minutes-form hidden><label>Minutos <input type="number" min="1" max="1440" step="1" inputmode="numeric" required placeholder="45" aria-label="Duración en minutos"></label><button type="submit">Aplicar</button><button type="button" data-cancel>Cancelar</button></form>
         <button type="button" data-watch-toggle hidden>Pausar cronómetro</button><button type="button" data-watch-reset hidden>Reiniciar cronómetro</button>
         <button type="button" data-favorite hidden>Guardar como favorita</button>
         <button type="button" data-clear>Retirar aviso</button>

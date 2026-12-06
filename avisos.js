@@ -111,6 +111,7 @@
     time.dateTime = new Date(state.until || state.since).toISOString();
     time.textContent = state.until ? 'Vuelvo alrededor de ' + format.format(state.until) : 'Desde las ' + format.format(state.since);
     duration.hidden = time.hidden;
+    closeMinutes();
     updateCounter();
     favorite.hidden = state.id !== 'custom';
     favorite.textContent = currentFavorite ? 'Quitar de favoritas' : 'Guardar como favorita';
@@ -220,7 +221,27 @@
     buildCards();
     render();
   });
+  const minutesForm=panel.querySelector('[data-minutes-form]');
+  const minutesInput=minutesForm.querySelector('input');
+  function closeMinutes(){
+    minutesForm.hidden=true;
+    duration.value='';
+  }
+  minutesForm.querySelector('[data-cancel]').onclick=()=>{closeMinutes();duration.focus()};
+  minutesForm.onsubmit=event=>{
+    event.preventDefault();
+    if(state.id==='none'||minutesForm.hidden||!minutesInput.reportValidity())return;
+    const until=Date.now()+minutesInput.valueAsNumber*60000;
+    closeMinutes();
+    apply({...state,watch:null,until});
+    duration.focus();
+  };
   duration.addEventListener('change',() => {
+    if(duration.value==='custom'&&state.id!=='none'){
+      minutesForm.hidden=false;
+      minutesInput.focus();minutesInput.select();return;
+    }
+    minutesForm.hidden=true;
     if (!duration.value || state.id === 'none') return;
     const mode=duration.value;
     const minutes=mode==='watch'?0:Number(mode);

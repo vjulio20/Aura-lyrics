@@ -66,13 +66,20 @@
     }
   }
 
+  const customMinutes=document.querySelector('#custom-minutes');
+  const minutesInput=customMinutes.querySelector('input');
+  duration.onchange=()=>{
+    customMinutes.hidden=duration.value!=='custom';
+    if(!customMinutes.hidden){minutesInput.focus();minutesInput.select()}
+  };
   async function select(id,custom = '') {
     if (!connected || sending) return;
+    if(id!=='none'&&duration.value==='custom'&&!minutesInput.reportValidity())return;
     sending = true;
     render();
     status('Enviando aviso…');
     const since = Date.now();
-    const minutes = id === 'none' || duration.value==='watch' ? 0 : Number(duration.value);
+    const minutes = id === 'none' || duration.value==='watch' ? 0 : duration.value==='custom'?minutesInput.valueAsNumber:Number(duration.value);
     try {
       await exchange('PUT',{id,custom,since,watch:id!=='none'&&duration.value==='watch'?{ms:0,start:since}:null,until:minutes ? since + minutes * 60000 : null});
       status('Aviso enviado a Aura');

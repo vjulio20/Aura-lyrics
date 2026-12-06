@@ -97,3 +97,5 @@ body.aura-notices.amb.aura-oled #notice-message { text-shadow:none;animation:non
 .notice-counter strong{font-family:Outfit,system-ui,sans-serif;font-size:clamp(2rem,3.7vw,4rem);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.035em}
 @media(max-width:760px){.notice-content{width:100%}.notice-stage:has(.notice-counter:not([hidden])){grid-template-columns:1fr}.notice-counter{justify-self:end;border-inline-start:0;padding:0;text-align:right}.notice-counter strong{font-size:2.3rem}}
 @media(max-height:510px) and (orientation:landscape){#notice-message{font-size:clamp(2rem,9cqi,4rem)}#notice-message.notice-long{font-size:clamp(1.65rem,7cqi,3rem)}}
+
+[data-minutes-form]{display:flex;flex-wrap:wrap;align-items:center;gap:8px}[data-minutes-form] input{width:5.5em;min-height:44px;padding:6px;border:1px solid var(--line);border-radius:10px;background:#181224;color:inherit;font:inherit}
