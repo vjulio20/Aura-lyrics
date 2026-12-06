@@ -72,9 +72,9 @@
     render();
     status('Enviando aviso…');
     const since = Date.now();
-    const minutes = id === 'none' ? 0 : Number(duration.value);
+    const minutes = id === 'none' || duration.value==='watch' ? 0 : Number(duration.value);
     try {
-      await exchange('PUT',{id,custom,since,until:minutes ? since + minutes * 60000 : null});
+      await exchange('PUT',{id,custom,since,watch:id!=='none'&&duration.value==='watch'?{ms:0,start:since}:null,until:minutes ? since + minutes * 60000 : null});
       status('Aviso enviado a Aura');
     } catch {
       connected = false;

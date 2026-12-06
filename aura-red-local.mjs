@@ -38,11 +38,17 @@ async function update(req,res) {
     const now = Date.now();
     if (!ids.has(value?.id) || typeof value.custom !== 'string' || value.custom.length > 64 ||
         (value.id === 'custom' && !value.custom.trim()) ||
-        !Number.isFinite(value.since) || Math.abs(now - value.since) > 86400000 ||
+        !Number.isFinite(value.since) || value.since < 0 || value.since > now + 86400000 ||
         (value.until !== null && (!Number.isFinite(value.until) || Math.abs(now - value.until) > 86400000))) {
       return json(res,400,{error:'Aviso inválido'});
     }
-    notice = {id:value.id,custom:value.custom,since:value.since,until:value.until};
+    const watch=value.watch;
+    if(watch!=null&&(!Number.isSafeInteger(watch.ms)||watch.ms<0||
+      (watch.start!==null&&(!Number.isSafeInteger(watch.start)||watch.start<0||watch.start>now+86400000)))){
+      return json(res,400,{error:'Cronómetro inválido'});
+    }
+    notice = {id:value.id,custom:value.custom,since:value.since,until:value.until,
+      watch:watch&&value.id!=='none'&&!value.until?{ms:watch.ms,start:watch.start}:null};
     revision++;
     return json(res,200,{revision,notice});
   } catch {

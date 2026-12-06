@@ -29,7 +29,35 @@
   let state = blank();
   let favorites = [];
   let active = false;
-  let expiryTimer;
+  let expiryTimer, counterTimer;
+  const counter=panel.querySelector('.notice-counter');
+  const counterLabel=counter.querySelector('[data-counter-label]');
+  const counterValue=counter.querySelector('[data-counter-value]');
+  const toggleWatch=panel.querySelector('[data-watch-toggle]');
+  const resetWatch=panel.querySelector('[data-watch-reset]');
+  function elapsed(watch,now){return watch.ms+(watch.start===null?0:Math.max(0,now-watch.start))}
+  function updateCounter(){
+    clearTimeout(counterTimer);
+    const watch=state.watch;
+    counter.hidden=state.id==='none'||(!watch&&!state.until);
+    toggleWatch.hidden=resetWatch.hidden=!watch;
+    if(counter.hidden||!active||document.hidden)return;
+    const now=Date.now();
+    const seconds=watch?Math.floor(elapsed(watch,now)/1000):Math.max(0,Math.ceil((state.until-now)/1000));
+    const pad=n=>String(n).padStart(2,'0');
+    const hours=Math.floor(seconds/3600);
+    counterValue.textContent=(hours?hours+':':'')+pad(Math.floor(seconds/60)%60)+':'+pad(seconds%60);
+    counterLabel.textContent=watch?(watch.start===null?'En pausa':'Transcurrido'):'Tiempo restante';
+    toggleWatch.textContent=watch?.start===null?'Continuar cronómetro':'Pausar cronómetro';
+    if(!watch||watch.start!==null)counterTimer=setTimeout(updateCounter,1000);
+  }
+  toggleWatch.onclick=()=>{
+    if(!state.watch)return;
+    const now=Date.now(), w=state.watch;
+    apply({...state,watch:w.start===null?{ms:w.ms,start:now}:{ms:elapsed(w,now),start:null}});
+  };
+  resetWatch.onclick=()=>{if(state.watch)apply({...state,watch:{ms:0,start:state.watch.start===null?null:Date.now()}})};
+
   let reaction;
   let revision = 0;
   let pending = 0;
@@ -45,7 +73,9 @@
     if (!options.has(value?.id) || !Number.isFinite(value.since) ||
         !Number.isFinite(new Date(value.since).getTime()) || typeof value.custom !== 'string' ||
         (value.id === 'custom' && !value.custom.trim())) return blank();
-    return {id:value.id,since:value.since,custom:value.custom.slice(0,64),
+    const w=value.watch;
+    const watch=value.id!=='none'&&!value.until&&w&&Number.isSafeInteger(w.ms)&&w.ms>=0&&(w.start===null||Number.isSafeInteger(w.start))?{ms:w.ms,start:w.start}:null;
+    return {id:value.id,since:value.since,custom:value.custom.slice(0,64),watch,
       until:Number.isFinite(value.until) && Number.isFinite(new Date(value.until).getTime()) ? value.until : null};
   }
   function restore() {
@@ -81,6 +111,7 @@
     time.dateTime = new Date(state.until || state.since).toISOString();
     time.textContent = state.until ? 'Vuelvo alrededor de ' + format.format(state.until) : 'Desde las ' + format.format(state.since);
     duration.hidden = time.hidden;
+    updateCounter();
     favorite.hidden = state.id !== 'custom';
     favorite.textContent = currentFavorite ? 'Quitar de favoritas' : 'Guardar como favorita';
     favorite.disabled = !currentFavorite && favorites.length >= 8;
@@ -191,9 +222,10 @@
   });
   duration.addEventListener('change',() => {
     if (!duration.value || state.id === 'none') return;
-    const minutes = Number(duration.value);
+    const mode=duration.value;
+    const minutes=mode==='watch'?0:Number(mode);
     duration.value = '';
-    apply({...state,until:minutes ? Date.now() + minutes * 60000 : null});
+    apply({...state,watch:mode==='watch'?{ms:0,start:Date.now()}:null,until:minutes ? Date.now() + minutes * 60000 : null});
   });
   panel.querySelector('[data-clear]').addEventListener('click',() => apply(blank()));
   const pause = panel.querySelector('[data-notice-play]');
@@ -218,6 +250,7 @@
       render();
       if (focus) message.focus({preventScroll:true});
     } else {
+      clearTimeout(counterTimer);
       if (editor.open) editor.close();
       if (focus) link.focus({preventScroll:true});
     }
@@ -231,6 +264,7 @@
     }
   });
   document.addEventListener('visibilitychange',() => {
+    if(document.hidden)clearTimeout(counterTimer);
     if (!document.hidden && active) render();
     if (!document.hidden && token) poll();
   });

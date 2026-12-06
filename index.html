@@ -524,21 +524,23 @@ body.amb .aura-space-link{visibility:hidden}
 <section id="notice-view" aria-label="Avisos ambientales" hidden>
   <div class="notice-content">
     <div class="notice-stage">
-      <div class="notice-meta"><span id="notice-icon" aria-hidden="true"></span><span>Aviso activo</span></div>
+      <div class="notice-copy"><div class="notice-meta"><span id="notice-icon" aria-hidden="true"></span><span>Aviso activo</span></div>
       <h1 id="notice-message" tabindex="-1" aria-live="polite"></h1>
-      <time id="notice-since"></time>
+      <time id="notice-since"></time></div>
+      <div class="notice-counter" hidden><span data-counter-label></span><strong role="timer" aria-live="off" data-counter-value>00:00</strong></div>
     </div>
     <details class="notice-options" open>
       <summary>Cambiar aviso</summary>
       <div class="notice-cards" aria-label="Tarjetas de aviso"></div>
       <div class="notice-actions">
         <select data-duration aria-label="Duración del aviso">
-          <option value="">Duración…</option>
+          <option value="">Duración…</option><option value="watch">Cronómetro</option>
           <option value="0">Sin límite</option>
           <option value="15">15 minutos</option>
           <option value="30">30 minutos</option>
           <option value="60">1 hora</option>
         </select>
+        <button type="button" data-watch-toggle hidden>Pausar cronómetro</button><button type="button" data-watch-reset hidden>Reiniciar cronómetro</button>
         <button type="button" data-favorite hidden>Guardar como favorita</button>
         <button type="button" data-clear>Retirar aviso</button>
         <button type="button" data-notice-play>Reproducir</button>
