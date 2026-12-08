@@ -736,20 +736,54 @@ $('#out').onclick=()=>{localStorage.removeItem('tok');location.reload()};
 
 /* ---------- letras (LRCLIB) ---------- */
 const parse=parseLocalLyrics;
+const emptyLyrics={
+  missing:[
+    'Cosito, cositooo… no hay letra, pero ¿ese ras shine ocupa letra?',
+    'Papito, ¿pero no escucha qué delicia está sonando?',
+    'Diay, mae, hoy el karaoke es de oído. ¿Se sabe el coro?',
+    'Se nos escondió la letra. ¡Tararee conmigo, que aquí nadie califica!',
+    '¿Y la letra? Sepa, mae. Pero ese ritmillo ya me puso a marcar el paso.',
+    'Mae, si se sabe esta, llévenos usted. ¡Le hacemos segunda!',
+    'Qué tirada, se nos fue el cancionero. Por dicha quedó el chivo.',
+    'Suave un toque… ¿usted también canta «la la la» en esta parte?'
+  ],
+  instrumental:[
+    'Diay, hoy canta la música. ¡Póngale oído a esa vara!',
+    'Esta viene sin palabras, compa. Qué gusto oírla así.',
+    'Hoy le toca al pie llevar el ritmo. ¿Ya lo está moviendo?',
+    'Qué nivel, mae. Hasta la mascota se quedó oyendo.'
+  ]
+};
+const usedLyrics=new Map();
+let lastEmpty=null;
+function emptyLyricLine(kind,id){
+  if(lastEmpty?.kind===kind&&lastEmpty.id===id)return lastEmpty.text;
+  const all=emptyLyrics[kind];
+  let used=usedLyrics.get(kind)||new Set();
+  let pool=all.filter(text=>!used.has(text));
+  if(!pool.length){used=new Set();pool=all.filter(text=>text!==lastEmpty?.text)}
+  const text=pool[Math.floor(Math.random()*pool.length)];
+  used.add(text);usedLyrics.set(kind,used);lastEmpty={kind,id,text};
+  return text;
+}
 async function getLyrics(t){
   const id=S.id,n=t.name,a=t.artists[0].name;
-  let j=null;
+  let j=null,unavailable=false;
   try{
     let r=await fetch('https://lrclib.net/api/get?'+new URLSearchParams({track_name:n,artist_name:a,album_name:t.album.name,duration:Math.round(t.duration_ms/1e3)}));
+    if(!r.ok&&r.status!==404)throw Error();
     j=r.ok?await r.json():null;
-    if(!j){r=await fetch('https://lrclib.net/api/search?'+new URLSearchParams({track_name:n,artist_name:a}));const l=await r.json();j=l.find(x=>x.syncedLyrics)||l[0]}
-  }catch{}
+    if(!j){r=await fetch('https://lrclib.net/api/search?'+new URLSearchParams({track_name:n,artist_name:a}));if(!r.ok&&r.status!==404)throw Error();const l=r.ok?await r.json():[];j=l.find(x=>x.syncedLyrics)||l[0]}
+  }catch{unavailable=true}
   if(S.id!==id)return;
   S.plain=false;
   if(j&&j.syncedLyrics)S.lines=parse(j.syncedLyrics);
   else if(j&&j.plainLyrics){S.plain=true;S.lines=j.plainLyrics.split('\n').map(x=>({t:null,x:x||'·'}))}
   else S.lines=[];
-  drawLyrics(S.lines.length?null:'No encontramos la letra de esta canción.');translate();if(!S.lines.length)say(pick(PH.nolyr),5200);
+  if(S.lines.length)drawLyrics();
+  else if(unavailable)drawLyrics('No se pudo consultar la letra. Revisá la conexión e intentá de nuevo.',true);
+  else drawLyrics(emptyLyricLine(j?.instrumental?'instrumental':'missing',id));
+  translate();
 }
 const karaokeButton=$('#karaoke');
 const karaokeMotion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -817,10 +851,18 @@ karaokeButton.onclick=()=>{
   if(!P.karaoke)clearKaraoke();
   toast(!P.karaoke?'Karaoke desactivado':S.plain||!S.lines.length?'Karaoke listo para la próxima letra sincronizada':'Karaoke activado');
 };
-function drawLyrics(msg){
+function drawLyrics(msg,retry=false){
   clearKaraoke();
   S.pk.clear();const el=$('#lyr');S.idx=-1;el.classList.toggle('plain',S.plain);el.scrollTop=0;
-  if(msg){el.innerHTML=`<div class="empty">${msg}</div>`;return}
+  if(msg){
+    const box=document.createElement('div');box.className='empty';box.textContent=msg;
+    if(retry){
+      const button=document.createElement('button');button.className='btn';button.textContent='Reintentar';
+      button.onclick=()=>{button.disabled=true;if(S.tr)getLyrics(S.tr)};
+      box.append(document.createElement('br'),button);
+    }
+    el.replaceChildren(box);return;
+  }
   el.innerHTML='';
   S.lines.forEach((l,i)=>{const d=document.createElement('div');d.className='l';const original=document.createElement('span');original.className='original';original.textContent=l.x;d.appendChild(original);
     d.onclick=()=>{if(S.sel){if(S.pk.has(i))S.pk.delete(i);else if(S.pk.size<4)S.pk.add(i);else toast('Máximo 4 versos');d.classList.toggle('pk',S.pk.has(i))}else if(l.t!=null)seek(l.t)};el.appendChild(d)});
@@ -1426,7 +1468,7 @@ function parseLocalLyrics(text){
 }
 function showLocalLyrics(){
   S.plain=false;S.lines=localQueue[localIndex]?.lyrics||[];
-  drawLyrics(S.lines.length?null:'Agregá un archivo .lrc desde Mi música para ver letras sincronizadas.');translate();
+  drawLyrics(S.lines.length?null:emptyLyricLine('missing',S.id)+' Podés cargar la letra .lrc desde Mi música.');translate();
 }
 function renderQueue(){
   const list=$('#auraQueue');list.replaceChildren();
@@ -2036,24 +2078,33 @@ else hero();
     const time=elapsed();
     if(!forced&&(time-(state.spoken??-Infinity)<10000||Math.random()*100>=p.frequency))return;
     const kind=event==='click'&&p.affinity>=60?'bonded':event==='track'&&favorite(p)?'favorite':event;
-    let lines=contexts[kind];
-    if(kind==='click')lines=[...p.hello,...lines];
-    if(!lines){
-      const categories=getMood(p)===moods[3]?['reaccion_muletilla','viral_meme']:['reaccion_muletilla','reaccion'];
-      const list=allPhrases().filter(x=>{
+    const contextual=contexts[kind]||[];
+    const useDictionary=!contextual.length||
+      (['click','bonded','track','play','favorite'].includes(kind)&&state.lastSource!=='dictionary');
+    let lines=kind==='click'?[...p.hello,...contextual]:contextual;
+    let preferred=[],source=kind;
+    if(useDictionary){
+      const allowed=allPhrases().filter(x=>{
         const intensity=Number(x.intensidad??1);
         return Number.isFinite(intensity)&&intensity<=p.intensity&&(p.strong||intensity<3)&&
           x.tono!=='ofensivo'&&x.expresion!=='¡Sea tan playo!'&&(p.memes||x.categoria!=='viral_meme');
       });
-      const relevant=list.filter(x=>categories.includes(x.categoria));
-      const pool=relevant.length?relevant:list;
-      const preferred=pool.filter(x=>tones[p.style]?.includes(x.tono));
-      lines=(preferred.length&&Math.random()<.75?preferred:pool).map(x=>x.expresion);
+      if(allowed.length){
+        lines=allowed.map(x=>x.expresion);
+        preferred=allowed.filter(x=>tones[p.style]?.includes(x.tono)).map(x=>x.expresion);
+        source='dictionary';
+      }
     }
-    const fresh=lines.filter(line=>line!==state.line);
-    const line=choose(fresh.length?fresh:lines);
-    if(!line)return;
-    recent.set(p.id,{...state,line,spoken:time});
+    if(!lines.length)return;
+    const cycles=state.cycles||new Map();
+    let used=cycles.get(source)||new Set();
+    let fresh=lines.filter(line=>!used.has(line));
+    if(!fresh.length){used=new Set();fresh=lines}
+    if(fresh.length>1)fresh=fresh.filter(line=>line!==state.line);
+    const favored=fresh.filter(line=>preferred.includes(line));
+    const line=choose(favored.length&&Math.random()<.55?favored:fresh);
+    used.add(line);cycles.set(source,used);
+    recent.set(p.id,{...state,cycles,line,lastSource:source,spoken:time});
     originalSay(line,event==='click'?2500:3400);
   }
   const originalSay=say;
