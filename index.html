@@ -397,7 +397,10 @@ body.amb .aura-space-link{visibility:hidden}
 @media(max-width:540px){.aura-space-link{position:fixed;top:calc(max(15px, env(safe-area-inset-top)) + 49px);left:clamp(20px,5vw,72px)}}
 </style>
 <link rel="stylesheet" href="./avisos.css">
-<style>body.aura-saving :is(.grain,.pet-spectrum){display:none!important}body.aura-saving #mas,body.aura-saving #mas *{animation-play-state:paused!important}body.aura-saving.amb .np{backdrop-filter:none;-webkit-backdrop-filter:none;background:#181726}</style></head>
+<style>body.aura-saving :is(.grain,.pet-spectrum){display:none!important}body.aura-saving #mas,body.aura-saving #mas *{animation-play-state:paused!important}body.aura-saving.amb .np{backdrop-filter:none;-webkit-backdrop-filter:none;background:#181726}body.aura-saving :is(.card,.gear,.sheet,.modal,.np){backdrop-filter:none;-webkit-backdrop-filter:none}
+body.aura-saving :is(.l,.l.n,#mas,#mas img){filter:none}
+body.aura-saving .card{background:linear-gradient(135deg,#242031ed,#191725ed)}
+</style></head>
 <body data-aura-version="4.15.1"><div class="aura-brand"><span class="aura-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Aura</span><a class="aura-space-link" href="#avisos">Avisos</a></div>
 <div class="bg" id="bg"></div><video id="bgv" muted loop playsinline preload="metadata"></video><div class="veil"></div><div class="grain"></div>
 
@@ -459,7 +462,7 @@ body.amb .aura-space-link{visibility:hidden}
   <label class="sw">Vista de ruta en modo ambiental<input type="checkbox" id="routeMode"></label>
   <label class="sw">Voz por toque para Mi música<input type="checkbox" id="routeVoiceOpt"></label>
   <small>El navegador puede procesar el audio en línea. Órdenes: siguiente, anterior, pausa y continuar.</small>
-  <label>Consumo visual<select id="powerMode"><option value="auto">Automático · ahorro en móvil</option><option value="low">Ahorro siempre</option><option value="full">Efectos completos</option></select></label><label class="sw">Mantener pantalla encendida en modo ambiente<input type="checkbox" id="keepAwake"></label><label class="sw">Modo OLED ambiental<input type="checkbox" id="auraOled"></label><small id="auraWakeStatus" role="status">Pantalla activa: disponible según navegador.</small><label class="sw">Nebulosa al dejar de tocar la pantalla<input type="checkbox" id="ambientOrbit"></label><label class="sw">Mostrar reloj en modo ambiental<input type="checkbox" id="clkOn"></label>
+  <label>Consumo visual<select id="powerMode"><option value="auto">Automático · según pantalla y actividad</option><option value="low">Ahorro siempre</option><option value="full">Efectos completos</option></select></label><label class="sw">Mantener pantalla encendida en modo ambiente<input type="checkbox" id="keepAwake"></label><label class="sw">Modo OLED ambiental<input type="checkbox" id="auraOled"></label><small id="auraWakeStatus" role="status">Pantalla activa: disponible según navegador.</small><label class="sw">Nebulosa al dejar de tocar la pantalla<input type="checkbox" id="ambientOrbit"></label><label class="sw">Mostrar reloj en modo ambiental<input type="checkbox" id="clkOn"></label>
 
   </div></details>
   <details class="aura-settings-group"><summary>Personalidad y privacidad</summary><div class="aura-settings-items">
@@ -609,7 +612,8 @@ const mobileDisplay=matchMedia('(pointer: coarse), (max-width: 700px)');
 const powerMode=$('#powerMode');
 powerMode.value=P.visualPower||'auto';
 function updatePower(){
-  const saving=powerMode.value==='low'||(powerMode.value==='auto'&&mobileDisplay.matches);
+  const quiet=mobileDisplay.matches||!S.play||document.body.classList.contains('aura-notices');
+  const saving=powerMode.value==='low'||(powerMode.value==='auto'&&quiet);
   document.body.classList.toggle('aura-saving',saving);
   vplay();
 }
@@ -622,7 +626,8 @@ function vplay(){
 powerMode.onchange=()=>{P.visualPower=powerMode.value;save();updatePower()};
 mobileDisplay.addEventListener('change',updatePower);
 document.addEventListener('visibilitychange',vplay);
-new MutationObserver(vplay).observe(document.body,{attributes:true,attributeFilter:['class']});
+document.addEventListener('aura-transport',updatePower);
+new MutationObserver(updatePower).observe(document.body,{attributes:true,attributeFilter:['class']});
 updatePower();
 const FF={o:'Outfit',i:'Inter',g:'"Space Grotesk"',b:'"Bricolage Grotesque"',f:'Fraunces',m:'"Space Mono"'};
 const target=()=>{const sc=$('#scope').value;return sc=='all'||!S.id?'all':sc=='ctx'&&S.ctx?'cx:'+S.ctx:'tr:'+S.id};
@@ -846,6 +851,7 @@ function followKaraoke(k,p){
 }
 karaokeButton.setAttribute('aria-pressed',String(P.karaoke===true));
 karaokeButton.onclick=()=>{
+  queueMicrotask(tick);
   P.karaoke=!P.karaoke;save();
   karaokeButton.setAttribute('aria-pressed',String(P.karaoke));
   if(!P.karaoke)clearKaraoke();
@@ -903,7 +909,7 @@ function tick(){
       for(let i=0;i<els.length;i++)els[i].className='l'+(i==k?' on':Math.abs(i-k)==1?' n':'')+(S.pk.has(i)?' pk':'');
       if(k>=0&&els[k]&&!S.sel)$('#lyr').scrollTo({top:els[k].offsetTop-$('#lyr').clientHeight/2+els[k].clientHeight/2,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
   }
-  lyricsTimer=setTimeout(tick,S.play?(P.karaoke?80:180):750);
+  if(S.play)lyricsTimer=setTimeout(tick,P.karaoke?80:250);
 }
 
 /* ---------- controles ---------- */
@@ -1127,7 +1133,7 @@ function gesture(g){
 }
 function sing(){if(mas.querySelector('img')&&/\bg-/.test(mas.className))return;mas.classList.remove('sing');void mas.offsetWidth;mas.classList.add('sing')}
 function mood(){mas.classList.toggle('dance',S.play);mas.hidden=P.mas===false}
-setInterval(()=>{if(S.play&&(!S.lines.length||S.plain)&&!mas.hidden)gesture()},4500);
+setInterval(()=>{if(!document.hidden&&!document.body.classList.contains('aura-saving')&&S.play&&(!S.lines.length||S.plain)&&!mas.hidden)gesture()},4500);
 mas.onclick=()=>{
   if(mas._drag)return;gesture();sing();
   for(let i=0;i<4;i++){const h=document.createElement('span');h.className='hrt';h.textContent='♥';h.style.setProperty('--x',(Math.random()*80-40)+'px');h.style.animationDelay=i*.12+'s';mas.appendChild(h);setTimeout(()=>h.remove(),1900)}
@@ -1889,6 +1895,10 @@ function hero(){
 }
 
 /* ---------- inicio ---------- */
+// Actualizar también al buscar una posición o recibir letras estando en pausa.
+demoPlayer.addEventListener('seeked',tick);
+document.addEventListener('aura-transport',()=>queueMicrotask(tick));
+new MutationObserver(tick).observe($('#lyr'),{childList:true});
 document.addEventListener('visibilitychange',tick);
 new MutationObserver(tick).observe(document.body,{attributes:true,attributeFilter:['class']});
 tick();
@@ -2124,7 +2134,8 @@ else hero();
     speak('click',true);
   };
   function observe(){
-    if(document.hidden||mas.hidden||!S.play||!S.id||now()>=S.dur){resetSample();syncUI();return}
+    if(document.hidden){resetSample();return}
+    if(mas.hidden||!S.play||!S.id||now()>=S.dur){resetSample();if($('#sheet').classList.contains('open'))syncUI();return}
     const id=getId(),time=elapsed(),position=now(),previous=sample;
     const same=previous?.id===id&&previous.track===S.id;
     sample={id,track:S.id,time,position,started:same?previous.started:time};
@@ -2183,7 +2194,7 @@ auraOled.onchange=auraOledApply;auraOledApply();
 (()=>{
 const host=document.querySelector('#mas'), choice=document.querySelector('#aura3dQuality'), status=document.querySelector('#aura3dStatus');
 let T,renderer,scene,camera,model,key,detail,badImage,renderSize,renderRatio;
-let loading=false,failed=false,last=0;
+let loading=false,failed=false;
 const speakers=[],equalizer=[],gearMotion=[];
 const gearPet=document.querySelector('#auraGearPet');
 const gearKind=document.querySelector('#auraGearKind');
@@ -2468,8 +2479,9 @@ ambientBar.addEventListener('focusout',()=>queueMicrotask(syncOrbit));
 reducedMotion.addEventListener('change',syncOrbit);
 syncOrbit();
 
-let petFrame;
+let petFrame,petDelay;
 function schedulePet(){
+  clearTimeout(petDelay);
   cancelAnimationFrame(petFrame);
   if(document.hidden||host.hidden||document.body.matches('.aura-saving,.amb.aura-oled,.amb.aura-route:not(.aura-notices)')){
     if(host.classList.contains('aura-real3d'))fallback();
@@ -2479,12 +2491,12 @@ function schedulePet(){
   petFrame=requestAnimationFrame(tick);
 }
 function tick(t){
-  petFrame=requestAnimationFrame(tick);
+  // Reservar el siguiente cuadro solo cuando corresponda dibujarlo.
+  const interval=powerMode.value==='full'?32:50;
+  petDelay=setTimeout(()=>{petFrame=requestAnimationFrame(tick)},interval-8);
   const reduced=reducedMotion.matches;
   const playing=host.classList.contains('dance');
   const low=choice.value==='low'||(choice.value==='auto'&&matchMedia('(max-width: 700px)').matches);
-  if(t-last<(low?33:16))return;
-  last=t;
   const a=t/1000;
   const currentGear=gearFor(host.dataset.petView==='image'?'custom':document.querySelector('#chs').value);
   const strength=(currentGear.intensity??100)/100;
